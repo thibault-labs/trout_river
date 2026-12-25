@@ -128,7 +128,7 @@ body.rv-touch #rvUd{display:flex}
 <div id="panel" class="glass">
   <div class="head">
     <div><h1 data-t="titre"></h1><div class="sub" data-t="sous"></div></div>
-    <button id="fold" title="Replier">–</button>
+    <button id="fold" title="Replier" aria-label="Replier">–</button>
   </div>
   <div class="body">
     <button id="bNew" class="blu" data-t="nouvelle"></button>
@@ -168,6 +168,7 @@ body.rv-touch #rvUd{display:flex}
         <label class="ck"><input type="checkbox" id="ckPrHeat"><span data-t="pressHeat"></span></label>
         <div class="lab" data-t="pressMetal"></div><div class="row"><select id="selPrMet" style="width:100%;padding:6px 8px;border-radius:8px;background:rgba(10,14,12,.55);color:#f1f1ea;border:1px solid rgba(255,255,255,.22);font:inherit"></select></div>
         <div class="sl" id="pressHardRow" style="display:none"><span data-t="pressHard"></span><b id="vPrH"></b><input type="range" id="sPrH" min="29" max="151" step="1" value="50"></div>
+        <div class="lab" id="pressCdRow" style="display:none"></div>
       </div>
       <div class="pbul" id="pressBulle" style="display:none"></div>
     </details>
@@ -203,7 +204,7 @@ body.rv-touch #rvUd{display:flex}
 
 <div id="card" class="glass"></div>
 <div id="rvSide" class="glass">
-  <div class="head"><div><h2 data-t="popT"></h2><div class="sub" data-t="popSub"></div></div><button id="rvX">×</button></div>
+  <div class="head"><div><h2 data-t="popT"></h2><div class="sub" data-t="popSub"></div></div><button id="rvX" title="Fermer" aria-label="Fermer">×</button></div>
   <label class="ck"><input type="checkbox" id="rvCkPe"><span data-t="espPeche"></span></label>
   <div class="sl"><span data-t="popH"></span><b id="rvVh"></b><input type="range" id="rvH" min="0" max="95" step="5" value="65"></div>
   <label class="ck"><input type="checkbox" id="rvCkDe"><span data-t="espDevers"></span></label>
@@ -220,7 +221,7 @@ body.rv-touch #rvUd{display:flex}
 </div>
 <button id="lang" class="glass">FR | EN</button>
 <div id="help" class="glass"></div>
-<div id="loading">Construction du tronçon…</div>
+<div id="loading">Construction du tronçon… / Building the reach…</div>
 <div id="err"></div>
 
 <!-- Garde-fou : toute erreur s'affiche a l'ecran (bloc place AVANT les scripts externes) -->
@@ -343,7 +344,7 @@ body.rv-touch #rvUd{display:flex}
    ===================================================================== */
 const $=id=>document.getElementById(id);
 if(!window.THREE||!THREE.OrbitControls){
-  $("loading").textContent="Three.js n'a pas pu être chargé : vérifiez la connexion internet puis rechargez la page.";
+  $("loading").textContent="Three.js n'a pas pu être chargé : vérifiez la connexion internet puis rechargez la page. — Three.js could not be loaded: check your internet connection, then reload the page.";
   window.__showErr("Three.js ou OrbitControls introuvable (CDN).");
   return;
 }
@@ -443,6 +444,7 @@ const I18N={
   leg2:{fr:"Eau plus sombre = plus profonde.",en:"Darker water = deeper."},
   leg3:{fr:"Écume blanche = courant rapide (radier, rochers).",en:"White foam = fast current (riffle, rocks)."},
   leg4:{fr:"Fond clair = graviers ; fond sombre = sédiments fins.",en:"Light bed = gravel; dark bed = fine sediment."},
+  legBM:{fr:"Bois mort et racines dans l'eau = abri : ils relèvent la survie des juvéniles et des adultes.",en:"Deadwood and roots in the water = shelter: they raise survival of juveniles and adults."},
   leg5:{fr:"Prairie plate = lit majeur ; talus puis collines boisées = bord de vallée.",en:"Flat meadow = floodplain; bank then wooded hills = valley side."},
   leg7:{fr:"Curseur Crue : l'eau monte et déborde dans le lit majeur.",en:"Flood slider: water rises and spills onto the floodplain."},
   leg6:{fr:"Proportions du modèle, sans exagération verticale.",en:"Model proportions, no vertical exaggeration."},
@@ -463,7 +465,7 @@ const I18N={
   lieuxCk:{fr:"Afficher les rep\u00e8res sur la carte",en:"Show markers on the map"},
   espT:{fr:"Espèces (poissons et écrevisse)",en:"Species (fish and crayfish)"},
   espEcr:{fr:"Écrevisse signal (introduite)",en:"Signal crayfish (introduced)"},
-  espPred:{fr:"Prédation de la truite fario sur chabot et vairon",en:"Brown trout predation on bullhead and minnow"},
+  espPred:{fr:"Prédation de la truite fario sur chabot et vairon (effet faible : la densité-dépendance le compense)",en:"Brown trout predation on bullhead and minnow (weak effect: density dependence offsets it)"},
   espAbri:{fr:"Abris partagés : compétition chabot - truite fario juvénile",en:"Shared shelters: bullhead - juvenile brown trout competition"},
   espDevers:{fr:"Arc-en-ciel déversé pour la pêche",en:"Rainbow trout stocked for angling"},
   espPeche:{fr:"Pêche : prélèvement sur la truite fario",en:"Angling: harvest of brown trout"},
@@ -473,7 +475,7 @@ const I18N={
   popSub:{fr:"Courbes et bilan chiffré de la truite fario sauvage. Les réglages sont dans la barre de gauche.",en:"Curves and summary for wild brown trout. Settings are in the left bar."},
   popH:{fr:"Pêche : part des capturables prélevée par an",en:"Angling: share of catchable fish taken per year"},
   popN:{fr:"Déversement : portions par km et par an",en:"Stocking: catchable fish per km per year"},
-  popUnit:{fr:"Individus par 100 m de rivière, années 1 à 50 (trait = moyenne des graines, bande = étendue)",en:"Individuals per 100 m of river, years 1 to 50 (line = mean of seeds, band = range)"},
+  popUnit:{fr:"Individus par 100 m de rivière, années 1 à 50 (trait = moyenne des graines, bande = étendue). Moment du comptage : œufs après la ponte d'hiver, 0+ en fin d'été, 1+ et adultes en automne ; les poissons de la scène sont comptés à la fin de l'hiver, d'où des nombres différents.",en:"Individuals per 100 m of river, years 1 to 50 (line = mean of seeds, band = range). When they are counted: eggs after winter spawning, 0+ at the end of summer, 1+ and adults in autumn; the fish in the scene are counted at the end of winter, hence different numbers."},
   popOe:{fr:"Œufs",en:"Eggs"},
   popJ0:{fr:"Juvéniles de l'année (0+)",en:"Young of the year (0+)"},
   popJ1:{fr:"Juvéniles de 1 an (1+)",en:"Yearlings (1+)"},
@@ -520,8 +522,8 @@ const I18N={
   ctxChaud:{fr:"Plaine, chaude (+2,3 °C)",en:"Lowland, warm (+2.3 °C)"},
   popDTnote:{fr:"Hausse due au climat seul, progressive sur 50 ans. Elle s'ajoute à l'effet local de l'ombre et au contexte thermique.",en:"Rise due to climate alone, gradual over 50 years. It adds to the local shading effect and the thermal setting."},
   habInfoB:{fr:"ⓘ Habitat : facteurs, interactions et effets",en:"ⓘ Habitat: factors, interactions and effects"},
-  habInfo:{fr:"• Refuges (rochers, bois mort, herbiers, berges creusées, mouilles) : plus il y en a, mieux survivent les 0+ (en hiver), les 1+ et les adultes. Même à ×3, les blocs ne couvrent qu'environ 18 % de la surface mouillée (mesure du modèle) : le lit n'est pas saturé.\n• Ripisylve : son ombre refroidit l'eau d'été (jusqu'à 2,4 °C entre aucune ombre et ombre totale) mais supprime les renoncules sous ombrage dense.\n• Contexte thermique : température de base de la rivière (montagne froide, piémont, plaine chaude).\n• Réchauffement climatique (panneau Populations) : s'ajoute à l'ombre et au contexte.\n• Abris partagés (case ci-dessous, cochée par défaut) : le chabot et les juvéniles de truite fario (0+ et 1+) se disputent les mêmes abris ; moins il y en a, plus chaque espèce perd de survie selon la densité de l'autre. Coefficient 0,2 (choix du modèle) (chevauchement marqué du microhabitat de repos truite-chabot, cité par la réf. {r:BM02}). Poser du bois ou des blocs réduit cette compétition.\nLa chaleur d'été (contexte + ombre + climat) agit à part : stress dès 19,5 °C de pic, létal à 25 °C. Les refuges ne l'annulent pas. L'ombre ne pèse donc que si la rivière approche 19,5 °C : plaine chaude ou réchauffement.\nValeurs : ordres de grandeur du modèle, références dans le menu « Références ».",
-   en:"• Shelter (rocks, deadwood, aquatic beds, undercut banks, pools): the more there is, the better 0+ (in winter), 1+ and adults survive. Even at ×3, boulders cover only about 18% of the wetted area (model measurement): the bed is not choked.\n• Riparian trees: their shade cools summer water (up to 2.4 °C between no shade and full shade) but removes water-crowfoot under dense shade.\n• Thermal setting: the river's base temperature (cold mountain, foothills, warm lowland).\n• Climate warming (Populations panel): adds to shade and setting.\n• Shared shelters (box below, ticked by default): bullhead and juvenile brown trout (0+ and 1+) compete for the same shelter; the scarcer it is, the more each species loses survival with the other's density. Coefficient 0.2 (model choice) (marked overlap of trout-bullhead resting microhabitat, cited in ref. {r:BM02}). Adding wood or boulders reduces this competition.\nSummer heat (setting + shade + climate) acts separately: stress from a 19.5 °C peak, lethal at 25 °C. Shelter does not cancel it. So shade only matters when the river gets close to 19.5 °C: warm lowland or warming.\nValues: model orders of magnitude, references in the 'References' menu."},
+  habInfo:{fr:"• Refuges (rochers, bois mort, herbiers, berges creusées, mouilles) : plus il y en a, mieux survivent les 0+ (en hiver), les 1+ et les adultes. Même à ×3, les blocs ne couvrent qu'environ 18 % de la surface mouillée (mesure du modèle) : le lit n'est pas saturé.\n• Ripisylve : son ombre refroidit l'eau d'été (jusqu'à 2,4 °C entre aucune ombre et ombre totale) mais supprime les renoncules sous ombrage dense.\n• Contexte thermique : température de base de la rivière (montagne froide, piémont, plaine chaude).\n• Réchauffement climatique (curseur ci-dessus) : s'ajoute à l'ombre et au contexte.\n• Abris partagés (case ci-dessous, cochée par défaut) : le chabot et les juvéniles de truite fario (0+ et 1+) se disputent les mêmes abris ; moins il y en a, plus chaque espèce perd de survie selon la densité de l'autre. Coefficient 0,2 (choix du modèle) (chevauchement marqué du microhabitat de repos truite-chabot, cité par la réf. {r:BM02}). Poser du bois ou des blocs réduit cette compétition.\nLa chaleur d'été (contexte + ombre + climat) agit à part : stress dès 19,5 °C de pic, létal à 25 °C. Les refuges ne l'annulent pas. L'ombre ne pèse donc que si la rivière approche 19,5 °C : plaine chaude ou réchauffement.\nValeurs : ordres de grandeur du modèle, références dans le menu « Références ».",
+   en:"• Shelter (rocks, deadwood, aquatic beds, undercut banks, pools): the more there is, the better 0+ (in winter), 1+ and adults survive. Even at ×3, boulders cover only about 18% of the wetted area (model measurement): the bed is not choked.\n• Riparian trees: their shade cools summer water (up to 2.4 °C between no shade and full shade) but removes water-crowfoot under dense shade.\n• Thermal setting: the river's base temperature (cold mountain, foothills, warm lowland).\n• Climate warming (slider above): adds to shade and setting.\n• Shared shelters (box below, ticked by default): bullhead and juvenile brown trout (0+ and 1+) compete for the same shelter; the scarcer it is, the more each species loses survival with the other's density. Coefficient 0.2 (model choice) (marked overlap of trout-bullhead resting microhabitat, cited in ref. {r:BM02}). Adding wood or boulders reduces this competition.\nSummer heat (setting + shade + climate) acts separately: stress from a 19.5 °C peak, lethal at 25 °C. Shelter does not cancel it. So shade only matters when the river gets close to 19.5 °C: warm lowland or warming.\nValues: model orders of magnitude, references in the 'References' menu."},
   pressInfoB:{fr:"ⓘ Fonctionnement des pressions anthropiques",en:"ⓘ How human pressures work"},
   pressInfo:{fr:"• Une seule pression anthropique à la fois : hameau (ammoniac, surtout œufs et alevins), vaches (fines qui colmatent les graviers, surtout œufs) ou usine (chaleur et / ou métal, au choix).\n• Intensité : 100 % = niveau sévère à la confluence de l'affluent ; l'effet s'atténue vers l'aval (300 m à 1000 m selon la pression).\n• Lecture : courbes en amont et en aval de l'affluent, par classe de taille, comparées aux réglages d'Habitat du moment.\n• Interactions : la chaleur de l'usine s'ajoute à l'ombre, au contexte thermique et au réchauffement climatique, donc elle est plus nocive sur une eau déjà chaude. Les refuges de l'habitat ne neutralisent ni l'ammoniac, ni les fines, ni les métaux.\n• Pêche et déversement : réglages indépendants, plus bas dans ce menu ; ils s'ajoutent à la pression anthropique choisie.\n• Valeurs : celles qui sont citées viennent des références (menu « Références ») ; « choix du modèle » = paramètre sans mesure de terrain.",
    en:"• One human pressure at a time: hamlet (ammonia, mostly eggs and fry), cows (fines that clog gravels, mostly eggs) or factory (heat and / or metal, your choice).\n• Intensity: 100% = severe level at the tributary confluence; the effect fades downstream (300 m to 1000 m depending on the pressure).\n• Reading: curves upstream and downstream of the tributary, per size class, compared with the current Habitat settings.\n• Interactions: factory heat adds to shade, thermal setting and climate warming, so it is more harmful on already warm water. Habitat shelter does not neutralise ammonia, fines or metals.\n• Angling and stocking: independent settings, further down in this menu; they add to the selected human pressure.\n• Values: those cited come from the references ('References' menu); 'model choice' = parameter without field measurement."},
@@ -533,20 +535,21 @@ const I18N={
   pressMetZn:{fr:"Zinc",en:"Zinc"},
   pressMetCd:{fr:"Cadmium",en:"Cadmium"},
   pressHard:{fr:"Dureté de l'eau (mg CaCO3/L)",en:"Water hardness (mg CaCO3/L)"},
+  pressCdC:{fr:"Rejet à la confluence : {c} µg/L — CL50 96 h des alevins à cette dureté : {l} µg/L",en:"Discharge at the confluence: {c} µg/L — 96 h LC50 for fry at this hardness: {l} µg/L"},
   pressNoPos:{fr:"Aucune pression anthropique n'a pu être placée sur cette rivière : essaie « nouvelle rivière ».",en:"No human pressure could be placed on this river: try “new river”."},
   bulH:{fr:"Hameau, eaux usées : l'ammoniac (NH3) tue d'abord les œufs et les alevins ; juvéniles et adultes ne sont touchés qu'à des doses bien plus fortes. Intensité 100 % = 0,025 mg/L à la confluence (standard provisoire européen) (truite arc-en-ciel). L'effet s'atténue vers l'aval (500 m (choix du modèle)). L'oxygène n'est pas modélisé.",
         en:"Hamlet, wastewater: ammonia (NH3) kills eggs and fry first; juveniles and adults are only hit at much higher doses. Intensity 100% = 0.025 mg/L at the confluence (provisional European standard) (rainbow trout). The effect fades downstream (500 m (model choice)). Oxygen is not modelled."},
   bulV:{fr:"Vaches, sédiments fins : le bétail apporte des fines minérales et organiques qui colmatent les graviers et étouffent les œufs. Intensité 100 % = 20 % de fines à la confluence ; l'émergence tombe à 50 % vers 13 % de fines (salmonidés, Jensen 2009, Kondolf 2000). Les adultes de fario ne sont touchés qu'ensuite, faute d'œufs. Chabot et vairon : œufs étouffés (jusqu'à 90 % et 50 %) et, pour le chabot, moins d'adultes (capacité jusqu'à -90 %) (choix du modèle). Persistance 300 m (choix du modèle). Le piétinement des berges n'est pas modélisé.",
-        en:"Cows, fine sediment: livestock bring mineral and organic fines that clog gravels and smother eggs. Intensity 100% = 20% fines at the confluence; emergence falls to 50% around 13% fines (salmonids, Jensen 2009, Kondolf 2000). Brown trout adults are only affected later, through fewer eggs. Bullhead and minnow: smothered eggs (up to 90% and 50%) and, for bullhead, fewer adults (capacity down to 90%) (model choice). Persistence 300 m (model choice). Bank trampling is not modelled."},
+        en:"Cows, fine sediment: livestock bring mineral and organic fines that clog gravels and smother eggs. Intensity 100% = 20% fines at the confluence; emergence falls to 50% around 13% fines (salmonids, Jensen 2009, Kondolf 2000). Brown trout adults are only affected later, through fewer eggs. Bullhead and minnow: smothered eggs (up to 90% and 50%) and, for bullhead, fewer adults (capacity reduced by up to 90%) (model choice). Persistence 300 m (model choice). Bank trampling is not modelled."},
   bulU:{fr:"Usine : chaleur et / ou métal, au choix ; les deux effets s'ajoutent, supposés indépendants (choix du modèle).",en:"Factory: heat and / or one metal, your choice; the two effects add up, assumed independent (model choice)."},
   bulU0:{fr:"Coche la chaleur ou choisis un métal pour qu'il y ait un effet.",en:"Tick heat or pick a metal for anything to happen."},
-  bulUh:{fr:"Chaleur : +6 °C à 100 % (écart entre le pic d'été sans ombre, 18,9 °C (choix du modèle), et la limite létale de 25 °C ()) ; stress thermique au-dessus de 19,5 °C () ; touche surtout les 1+ et les adultes ; persistance 1000 m (choix du modèle).",
-         en:"Heat: +6 °C at 100% (gap between the unshaded summer peak, 18.9 °C (model choice), and the 25 °C lethal limit ()); thermal stress above 19.5 °C (); hits mostly 1+ and adults; persistence 1000 m (model choice)."},
-  bulUz:{fr:"Zinc : 100 % = 620 µg/L à la confluence, la CL50 96 h (Everall 1987, pH 7) ; touche 0+, 1+ et adultes (). Persistance 300 m (choix du modèle).",en:"Zinc: 100% = 620 µg/L at the confluence, the 96 h LC50 (Everall 1987, pH 7); hits 0+, 1+ and adults (). Persistence 300 m (model choice)."},
-  bulUc:{fr:"Cadmium : très toxique pour les alevins (CL50 96 h de 1,2 µg/L à dureté 29 à 10 µg/L à dureté 151 (Brinkman et Hansen)) ; embryons peu touchés () ; seuls les 0+ sont touchés dans le modèle (juvéniles et adultes non documentés). 100 % = la CL50 de la dureté choisie. Persistance 300 m (choix du modèle).",
-         en:"Cadmium: very toxic to fry (96 h LC50 from 1.2 µg/L at hardness 29 to 10 µg/L at hardness 151 (Brinkman and Hansen)); embryos little affected (); only 0+ are hit in the model (juveniles and adults undocumented). 100% = the LC50 of the chosen hardness. Persistence 300 m (model choice)."},
+  bulUh:{fr:"Chaleur : +6 °C à 100 % (écart entre le pic d'été sans ombre, 18,9 °C (choix du modèle), et la limite létale de 25 °C (lu sur la truite fario)) ; stress thermique au-dessus de 19,5 °C (lu sur la truite fario) ; touche surtout les 1+ et les adultes ; persistance 1000 m (choix du modèle).",
+         en:"Heat: +6 °C at 100% (gap between the unshaded summer peak, 18.9 °C (model choice), and the 25 °C lethal limit (read on brown trout)); thermal stress above 19.5 °C (read on brown trout); hits mostly 1+ and adults; persistence 1000 m (model choice)."},
+  bulUz:{fr:"Zinc : 100 % = 620 µg/L à la confluence, la CL50 96 h (Everall 1987, pH 7) ; touche 0+, 1+ et adultes (ordre de grandeur). Persistance 300 m (choix du modèle).",en:"Zinc: 100% = 620 µg/L at the confluence, the 96 h LC50 (Everall 1987, pH 7); hits 0+, 1+ and adults (order of magnitude). Persistence 300 m (model choice)."},
+  bulUc:{fr:"Cadmium : 100 % = 10 µg/L rejetés à la confluence (choix du modèle). Très toxique pour les alevins : la CL50 96 h monte de 1,2 µg/L en eau douce (dureté 29) à 10,1 µg/L en eau dure (dureté 151) (Brinkman et Hansen 2007) — le calcium protège les branchies, donc à rejet égal une eau dure tue beaucoup moins : c'est le rôle du curseur de dureté. Embryons peu touchés (lu sur la truite fario) ; seuls les 0+ sont touchés dans le modèle (juvéniles et adultes non documentés). Persistance 300 m (choix du modèle).",
+         en:"Cadmium: 100% = 10 µg/L discharged at the confluence (model choice). Very toxic to fry: the 96 h LC50 rises from 1.2 µg/L in soft water (hardness 29) to 10.1 µg/L in hard water (hardness 151) (Brinkman and Hansen 2007) — calcium protects the gills, so at equal discharge hard water kills far less: that is what the hardness slider does. Embryos little affected (read on brown trout); only 0+ are hit in the model (juveniles and adults undocumented). Persistence 300 m (model choice)."},
   bulComp:{fr:"La pression anthropique démarre à l'année {n} (barre verticale sur les courbes) ; les années précédentes servent de référence. Les courbes de « Dynamique des populations » tiennent compte de cette pression anthropique et des réglages d'habitat du moment.",en:"The human pressure starts in year {n} (vertical bar on the curves); earlier years are the reference. The curves in “Population dynamics” include this human pressure and the current habitat settings."},
-  bulLeg:{fr:"() lu sur la truite fario · () ordre de grandeur (autre salmonidé) · (choix du modèle) choix du modèle. Résultats du modèle, pas des prévisions.",en:"() read on brown trout · () order of magnitude (other salmonid) · (model choice) model choice. Model results, not forecasts."},
+  bulLeg:{fr:"Entre parenthèses, l'origine de chaque valeur : « lu sur la truite fario » = mesurée sur l'espèce ; « ordre de grandeur » = valeur approchée, ou lue sur un autre salmonidé ; « choix du modèle » = non publiée. Résultats du modèle, pas des prévisions.",en:"In brackets, where each value comes from: “read on brown trout” = measured on the species; “order of magnitude” = approximate, or read on another salmonid; “model choice” = not published. Model results, not forecasts."},
   avT:{fr:"Courbes de densité en amont et en aval de l'affluent anthropisé",en:"Density curves upstream and downstream of the human-impacted tributary"},
   avSub:{fr:"Individus par 100 m de rivière, années 1 à 50. La pression anthropique démarre à l'année {n} (barre verticale en pointillés) ; avant, les courbes servent de référence. La courbe orange claire en pointillés montre ce que deviendrait l'aval sans pression anthropique.",en:"Individuals per 100 m of river, years 1 to 50. The human pressure starts in year {n} (dashed vertical bar); before that, the curves are the reference. The dashed light-orange curve shows what the downstream part would be without human pressure."},
   avAm:{fr:"Amont",en:"Upstream"},
@@ -554,6 +557,7 @@ const I18N={
   avAvS:{fr:"Aval, sans pression anthropique (référence)",en:"Downstream, no human pressure (reference)"},
   avEc:{fr:"Écart aval",en:"Downstream gap"},
   avBar:{fr:"pression anthropique",en:"human pressure"},
+  uiFold:{fr:"Replier",en:"Collapse"},uiClose:{fr:"Fermer",en:"Close"},   /* titres des deux boutons de coin (AJUST3) */
   avNote:{fr:"Moyennes des {m} dernières années. L'amont baisse aussi un peu : dans le modèle, les œufs sont répartis sur tout le tronçon et les adultes se dispersent. La vraie référence est « aval, sans pression anthropique ».",en:"Means of the last {m} years. Upstream also drops a little: in the model, eggs are spread over the whole reach and adults disperse. The real reference is “downstream, no human pressure”."},
   avS0:{fr:"Œufs",en:"Eggs"},
   avS1:{fr:"0+",en:"0+"},
@@ -568,8 +572,8 @@ const I18N={
   bulGlob:{fr:"Ponte globale (case décochée) : tous les œufs forment un stock commun réparti sur tout le tronçon selon les frayères ; quand l'aval perd ses adultes, l'amont reçoit aussi moins d'œufs et baisse presque autant que l'aval.",en:"Global spawning (box unticked): all eggs form one common stock spread over the whole reach according to the spawning grounds; when the downstream part loses its adults, the upstream part also receives fewer eggs and drops almost as much."},
   pressLocTip:{fr:"Où sont pondus les œufs : près des adultes qui les produisent (local + migrateurs) ou en un stock commun sur tout le tronçon. Explication dans l'encadré en bas du menu.",en:"Where eggs are laid: near the adults that produce them (local + migratory) or in one common stock over the whole reach. Explained in the box at the bottom of the menu."},
   troncT2:{fr:"Courbes de densité de population sur l'ensemble de la rivière",en:"Population density curves for the whole river"},
-  troncSub2:{fr:"Les 4 courbes ci-dessous comptent toute la rivière étudiée (environ 600 m, amont et aval de l'affluent ensemble) : l'amont dilue l'effet de la pression anthropique. Pour l'isoler, regarde la section « Courbes de densité en amont et en aval de l'affluent anthropisé » au-dessus.",en:"The 4 curves below count the whole studied river (about 600 m, upstream and downstream of the tributary together): the upstream part dilutes the human pressure's effect. To isolate it, see the “Density curves upstream and downstream” section above."},
-  troncSub3:{fr:"Les 4 courbes ci-dessous comptent toute la rivière étudiée (environ 600 m, tous les tronçons ensemble).",en:"The 4 curves below count the whole studied river (about 600 m, all reaches together)."},
+  troncSub2:{fr:"Les 4 courbes ci-dessous comptent toute la rivière étudiée (environ 700 m de cours d'eau, amont et aval de l'affluent ensemble) : l'amont dilue l'effet de la pression anthropique. Pour l'isoler, regarde la section « Courbes de densité en amont et en aval de l'affluent anthropisé » au-dessus.",en:"The 4 curves below count the whole studied river (about 700 m of channel, upstream and downstream of the tributary together): the upstream part dilutes the human pressure's effect. To isolate it, see the “Density curves upstream and downstream” section above."},
+  troncSub3:{fr:"Les 4 courbes ci-dessous comptent toute la rivière étudiée (environ 700 m de cours d'eau, tous les tronçons ensemble).",en:"The 4 curves below count the whole studied river (about 700 m of channel, all reaches together)."},
   tabT:{fr:"Bilan chiffré sur l'ensemble de la rivière",en:"Summary for the whole river"},
   tabSub:{fr:"Moyenne des 20 dernières années sur {n} simulations (autant d'histoires de crues et de débits). Adultes par 100 m de rivière (truite fario de 2 ans et plus). Extinctions : simulations où il reste moins d'une truite fario adulte à l'année 50.",en:"Mean of the last 20 years over {n} simulations (as many flood and flow histories). Adults per 100 m of river (brown trout aged 2 and over). Extinctions: simulations with fewer than one adult brown trout left at year 50."},
   avIntro:{fr:"Compare, de part et d'autre de l'affluent, la même rivière avec et sans la pression anthropique choisie.",en:"Compares, on either side of the tributary, the same river with and without the selected human pressure."},
@@ -586,32 +590,32 @@ const I18N={
   netLab:{fr:"Rivière ouverte sur le réseau",en:"River open to the network"},
   infoMenu:{fr:"Sources et informations",en:"Sources and information"},
   iLire:{fr:"ⓘ Lire les courbes et le tableau",en:"ⓘ Reading the curves and the table"},
-  iLireT:{fr:"• Chaque simulation dure 50 ans. Les 10 simulations (« graines ») sont 10 histoires différentes de crues et de débits, tirées au hasard sur la même rivière ; avec et sans lâcher, ce sont les mêmes tirages.\n• Courbes : trait = moyenne des simulations, bande = de la plus basse à la plus haute. Individus par 100 m de rivière.\n• Les 4 courbes comptent toute la rivière étudiée (environ 600 m, tous les tronçons ensemble).\n• Tableau : moyenne des 20 dernières années. Extinction : simulation où il reste moins d'une truite fario adulte à l'année 50.\n• Avec une pression anthropique, la section « Courbes de densité en amont et en aval de l'affluent anthropisé » compare l'aval avec et sans cette pression.",
-   en:"• Each simulation lasts 50 years. The 10 simulations (“seeds”) are 10 different histories of floods and flows, drawn at random on the same river; with and without stocking, the draws are identical.\n• Curves: line = mean of simulations, band = lowest to highest. Individuals per 100 m of river.\n• The 4 curves count the whole studied river (about 600 m, all reaches together).\n• Table: mean of the last 20 years. Extinction: simulation with fewer than one adult brown trout left at year 50.\n• With a human pressure, the “Density curves upstream and downstream of the human-impacted tributary” section compares the downstream part with and without that pressure."},
+  iLireT:{fr:"• Chaque simulation dure 50 ans. Les 10 simulations (« graines ») sont 10 histoires différentes de crues et de débits, tirées au hasard sur la même rivière ; avec et sans lâcher, ce sont les mêmes tirages.\n• Courbes : trait = moyenne des simulations, bande = de la plus basse à la plus haute. Individus par 100 m de rivière.\n• Les 4 courbes comptent toute la rivière étudiée (environ 700 m de cours d'eau, tous les tronçons ensemble).\n• Tableau : moyenne des 20 dernières années. Extinction : simulation où il reste moins d'une truite fario adulte à l'année 50.\n• Avec une pression anthropique, la section « Courbes de densité en amont et en aval de l'affluent anthropisé » compare l'aval avec et sans cette pression.",
+   en:"• Each simulation lasts 50 years. The 10 simulations (“seeds”) are 10 different histories of floods and flows, drawn at random on the same river; with and without stocking, the draws are identical.\n• Curves: line = mean of simulations, band = lowest to highest. Individuals per 100 m of river.\n• The 4 curves count the whole studied river (about 700 m of channel, all reaches together).\n• Table: mean of the last 20 years. Extinction: simulation with fewer than one adult brown trout left at year 50.\n• With a human pressure, the “Density curves upstream and downstream of the human-impacted tributary” section compares the downstream part with and without that pressure."},
   iTemp:{fr:"ⓘ Température de l'eau : ombre, contexte, climat",en:"ⓘ Water temperature: shade, setting, climate"},
-  iTempT:{fr:"Température d'été d'un tronçon = base + ombre + débit + contexte + réchauffement climatique.\n• Base (tronçon totalement ombragé, piémont) : printemps 8,5, été 14,5, automne 9,5, hiver 4,5 °C (choix du modèle, calée sur des sondes de Haute-Savoie, réf. {r:VI08}). Pointe d'une semaine chaude : +2 °C.\n• Ombre : sans ombre, l'été gagne 1,5 °C en moyenne et 0,9 °C de plus à la pointe, soit +2,4 °C entre ombre totale et aucune ombre (la littérature donne 1,5 à 5 °C sur le maximum instantané, réf. {r:MO05}, {r:BR11}).\n• Débit : un été sec réchauffe jusqu'à +1,3 °C, un été de forts débits refroidit jusqu'à 0,8 °C.\n• Contexte thermique : −2,0 (montagne froide), 0 (piémont), +2,3 °C (plaine chaude) (choix du modèle, d'après des sondes de Haute-Savoie, réf. {r:VI08}).\n• Réchauffement climatique : 0 à +4 °C, progressif sur 50 ans, ajouté à tout le reste.\n• Seuils de la truite fario : stress dès 19,5 °C de pic d'été, mortalité croissante jusqu'à 25 °C, limite létale à 7 jours (réf. {r:EA}). La forme de la mortalité entre les deux est un choix du modèle (choix du modèle).\nPiémont à +0 °C : même sans ombre, le pic reste à 18,9 °C, sous le seuil, donc l'ombre ne change pas la survie. Plaine chaude à +2 °C : survie d'été 0,86 sous ombre totale, 0,25 sans ombre.",
-   en:"Summer temperature of a reach = base + shade + flow + setting + climate warming.\n• Base (fully shaded reach, foothills): spring 8.5, summer 14.5, autumn 9.5, winter 4.5 °C (model choice, calibrated on Haute-Savoie probes, ref. {r:VI08}). Hot-week peak: +2 °C.\n• Shade: with no shade, summer gains 1.5 °C on average and 0.9 °C more at the peak, i.e. +2.4 °C between full shade and none (literature gives 1.5 to 5 °C on the instantaneous maximum, ref. {r:MO05}, {r:BR11}).\n• Flow: a dry summer warms up to +1.3 °C, a high-flow summer cools up to 0.8 °C.\n• Thermal setting: −2.0 (cold mountain), 0 (foothills), +2.3 °C (warm lowland) (model choice, from Haute-Savoie probes, ref. {r:VI08}).\n• Climate warming: 0 to +4 °C, gradual over 50 years, added to everything else.\n• Brown trout thresholds: stress from a 19.5 °C summer peak, mortality rising up to 25 °C, 7-day lethal limit (ref. {r:EA}). The shape of mortality in between is a model choice (model choice).\nFoothills at +0 °C: even with no shade the peak stays at 18.9 °C, below the threshold, so shade does not change survival. Warm lowland at +2 °C: summer survival 0.86 under full shade, 0.25 with none."},
+  iTempT:{fr:"Température d'été d'un tronçon = base + ombre + débit + contexte + réchauffement climatique.\n• Base (tronçon totalement ombragé, piémont) : printemps 8,5, été 14,5, automne 9,5, hiver 4,5 °C (choix du modèle, calée sur des sondes de Haute-Savoie, réf. {r:VI08}). Pointe d'une semaine chaude : +2 °C.\n• Ombre : sans ombre, l'été gagne 1,5 °C en moyenne et 0,9 °C de plus à la pointe, soit +2,4 °C entre ombre totale et aucune ombre (la littérature donne 1,5 à 5 °C sur le maximum instantané, réf. {r:MO05}, {r:BR11}).\n• Débit : un été sec réchauffe jusqu'à +1,3 °C, un été de forts débits refroidit jusqu'à 0,8 °C.\n• Contexte thermique : −2,0 (montagne froide), 0 (piémont), +2,3 °C (plaine chaude) (choix du modèle, d'après des sondes de Haute-Savoie, réf. {r:VI08}).\n• Réchauffement climatique : 0 à +4 °C, progressif sur 50 ans, ajouté à tout le reste.\n• Seuils de la truite fario : stress dès 19,5 °C de pic d'été, mortalité croissante jusqu'à 25 °C, limite létale à 7 jours (réf. {r:EA}). La forme de la mortalité entre les deux est un choix du modèle.\nPiémont à +0 °C : même sans ombre, le pic reste à 18,9 °C, sous le seuil, donc l'ombre ne change pas la survie. Plaine chaude à +2 °C : survie d'été 0,86 sous ombre totale, 0,25 sans ombre.",
+   en:"Summer temperature of a reach = base + shade + flow + setting + climate warming.\n• Base (fully shaded reach, foothills): spring 8.5, summer 14.5, autumn 9.5, winter 4.5 °C (model choice, calibrated on Haute-Savoie probes, ref. {r:VI08}). Hot-week peak: +2 °C.\n• Shade: with no shade, summer gains 1.5 °C on average and 0.9 °C more at the peak, i.e. +2.4 °C between full shade and none (literature gives 1.5 to 5 °C on the instantaneous maximum, ref. {r:MO05}, {r:BR11}).\n• Flow: a dry summer warms up to +1.3 °C, a high-flow summer cools up to 0.8 °C.\n• Thermal setting: −2.0 (cold mountain), 0 (foothills), +2.3 °C (warm lowland) (model choice, from Haute-Savoie probes, ref. {r:VI08}).\n• Climate warming: 0 to +4 °C, gradual over 50 years, added to everything else.\n• Brown trout thresholds: stress from a 19.5 °C summer peak, mortality rising up to 25 °C, 7-day lethal limit (ref. {r:EA}). The shape of mortality in between is a model choice.\nFoothills at +0 °C: even with no shade the peak stays at 18.9 °C, below the threshold, so shade does not change survival. Warm lowland at +2 °C: summer survival 0.86 under full shade, 0.25 with none."},
   iFlow:{fr:"ⓘ Crues et débits",en:"ⓘ Floods and flows"},
   iHab:{fr:"ⓘ Habitat : facteurs, interactions et effets",en:"ⓘ Habitat: factors, interactions and effects"},
   iSurv:{fr:"ⓘ Cycle de vie et survie de la truite fario",en:"ⓘ Brown trout life cycle and survival"},
-  iSurvT:{fr:"• Quatre stades : œuf, 0+ (de l'année), 1+, adulte (2 ans et plus), un pas par saison.\n• Ponte en hiver : environ 600 œufs par femelle de 0,3 kg (2000 œufs par kg (), poids (choix du modèle)) ; 85 % des adultes se reproduisent, 50 % de femelles (choix du modèle).\n• Survie : œufs jusqu'à l'émergence 0,5 (plage 0,1 à 0,86, réf. {r:BM02}) ; 0+ en été 0,25 (choix du modèle) ; 1+ et adultes 0,40 par an (plage 0,30 à 0,50 sur le Scorff, réf. {r:BM02}).\n• Avec « Survie liée à l'habitat » : la survie des 1+ et adultes varie de 0,30 à 0,50 et celle des 0+ en hiver de 0,15 à 0,35 selon l'indice de refuge (bois mort, blocs, herbiers, eau profonde). Sans refuge, on est au minimum de ces plages.\n• La capacité d'habitat limite les 0+ en été et les 1+ et adultes à l'automne (loi de Beverton-Holt).\n• La température d'été agit en plus sur la survie d'été (voir Température).",
-   en:"• Four stages: egg, 0+ (young of the year), 1+, adult (2 years and older), one step per season.\n• Winter spawning: about 600 eggs per 0.3 kg female (2000 eggs per kg (), weight (model choice)); 85% of adults breed, 50% females (model choice).\n• Survival: eggs to emergence 0.5 (range 0.1 to 0.86, ref. {r:BM02}); 0+ in summer 0.25 (model choice); 1+ and adults 0.40 per year (range 0.30 to 0.50 in the Scorff, ref. {r:BM02}).\n• With “Habitat-dependent survival”: survival of 1+ and adults varies from 0.30 to 0.50 and of 0+ in winter from 0.15 to 0.35 with the shelter index (deadwood, boulders, aquatic beds, deep water). With no shelter, values sit at the lower end of these ranges.\n• Habitat capacity limits 0+ in summer and 1+ and adults in autumn (Beverton-Holt law).\n• Summer temperature acts on summer survival as well (see Temperature)."},
+  iSurvT:{fr:"• Quatre stades : œuf, 0+ (de l'année), 1+, adulte (2 ans et plus), un pas par saison.\n• Ponte en hiver : environ 600 œufs par femelle de 0,3 kg (2000 œufs par kg (ordre de grandeur), poids (choix du modèle)) ; 85 % des adultes se reproduisent, 50 % de femelles (choix du modèle).\n• Survie : œufs jusqu'à l'émergence 0,5 (plage 0,1 à 0,86, réf. {r:BM02}) ; 0+ en été 0,25 (choix du modèle) ; 1+ et adultes 0,40 par an (plage 0,30 à 0,50 sur le Scorff, réf. {r:BM02}).\n• Avec « Survie liée à l'habitat » : la survie des 1+ et adultes varie de 0,30 à 0,50 et celle des 0+ en hiver de 0,15 à 0,35 selon l'indice de refuge (bois mort, blocs, herbiers, eau profonde). Sans refuge, on est au minimum de ces plages.\n• La capacité d'habitat limite les 0+ en été et les 1+ et adultes à l'automne (loi de Beverton-Holt).\n• La température d'été agit en plus sur la survie d'été (voir Température).",
+   en:"• Four stages: egg, 0+ (young of the year), 1+, adult (2 years and older), one step per season.\n• Winter spawning: about 600 eggs per 0.3 kg female (2000 eggs per kg (order of magnitude), weight (model choice)); 85% of adults breed, 50% females (model choice).\n• Survival: eggs to emergence 0.5 (range 0.1 to 0.86, ref. {r:BM02}); 0+ in summer 0.25 (model choice); 1+ and adults 0.40 per year (range 0.30 to 0.50 in the Scorff, ref. {r:BM02}).\n• With “Habitat-dependent survival”: survival of 1+ and adults varies from 0.30 to 0.50 and of 0+ in winter from 0.15 to 0.35 with the shelter index (deadwood, boulders, aquatic beds, deep water). With no shelter, values sit at the lower end of these ranges.\n• Habitat capacity limits 0+ in summer and 1+ and adults in autumn (Beverton-Holt law).\n• Summer temperature acts on summer survival as well (see Temperature)."},
   iNet:{fr:"ⓘ Rivière ouverte et échanges de 0+",en:"ⓘ Open river and 0+ exchange"},
   iNetT:{fr:"La rivière étudiée n'est ni la première ni la dernière d'un réseau.\n• Le cours d'eau continue à l'identique au-delà des deux bords, avec une source amont à 50 % de la capacité (choix du modèle).\n• Chaque année, 27,5 % des 0+ partent vers l'aval (valeur centrale de 20 à 35 %, réf. {r:BM02}).\n• Il en arrive d'amont 70 % du nombre de départs, donc la perte nette est de 30 % des départs (choix du modèle ; sans source).\n• La remontée d'adultes est désactivée : pas assez de données.",
    en:"The studied river is neither the first nor the last of a network.\n• The river continues identically beyond both edges, with an upstream source at 50% of capacity (model choice).\n• Each year, 27.5% of 0+ leave downstream (central value of 20 to 35%, ref. {r:BM02}).\n• 70% of that number arrive from upstream, so net loss is 30% of departures (model choice; no source).\n• Adult upstream runs are switched off: not enough data."},
   iPech:{fr:"ⓘ Pêche et déversement",en:"ⓘ Angling and stocking"},
-  iPechT:{fr:"• Pêche : chaque année, 65 % des truites fario capturables sont prélevés avant la ponte (Brevenne, Rhône : 60 à 65 % des adultes conservés par an, propos d'une fédération rapportés par la presse spécialisée) ; capturables = 50 % des adultes (choix du modèle ; sans source). Les 0+ et 1+ ne sont pas touchés.\n• Déversement : 30 portions par km et par an (Pays du Perche, réf. {r:PERCHE}), arc-en-ciel stériles ; 90 % prises ou perdues dans la saison (), 30 % des survivantes gardées (choix du modèle). Suivies à part des sauvages.\n• Hypothèse du modèle : même nombre de pêcheurs avec et sans lâcher ; une partie de la pêche se détourne sur les portions, et la concurrence sur les 0+ de truite fario est faible. Ce n'est pas un résultat démontré : les études disponibles sont partagées.",
-   en:"• Angling: each year, 65% of catchable brown trout are taken before spawning (Brevenne, Rhône: 60 to 65% of adults kept per year, statement by a federation reported by the angling press); catchable = 50% of adults (model choice; no source). 0+ and 1+ are not affected.\n• Stocking: 30 catchable fish per km per year (Pays du Perche, ref. {r:PERCHE}), sterile rainbow trout; 90% taken or lost within the season (), 30% of survivors kept (model choice). Tracked separately from wild fish.\n• Model assumption: same number of anglers with and without stocking; part of the angling shifts to stocked fish, and competition on brown trout 0+ is weak. This is not a demonstrated result: available studies are divided."},
+  iPechT:{fr:"• Pêche : chaque année, 65 % des truites fario capturables sont prélevés avant la ponte (Brevenne, Rhône : 60 à 65 % des adultes conservés par an, propos d'une fédération rapportés par la presse spécialisée) ; capturables = 50 % des adultes (choix du modèle ; sans source). Les 0+ et 1+ ne sont pas touchés.\n• Déversement : 30 portions par km et par an (Pays du Perche, réf. {r:PERCHE}), arc-en-ciel stériles ; 90 % prises ou perdues dans la saison (ordre de grandeur, Rhône), 30 % des survivantes gardées (choix du modèle). Suivies à part des sauvages.\n• Hypothèse du modèle : même nombre de pêcheurs avec et sans lâcher ; une partie de la pêche se détourne sur les portions, et la concurrence sur les 0+ de truite fario est faible. Ce n'est pas un résultat démontré : les études disponibles sont partagées.",
+   en:"• Angling: each year, 65% of catchable brown trout are taken before spawning (Brevenne, Rhône: 60 to 65% of adults kept per year, statement by a federation reported by the angling press); catchable = 50% of adults (model choice; no source). 0+ and 1+ are not affected.\n• Stocking: 30 catchable fish per km per year (Pays du Perche, ref. {r:PERCHE}), sterile rainbow trout; 90% taken or lost within the season (order of magnitude, Rhône), 30% of survivors kept (model choice). Tracked separately from wild fish.\n• Model assumption: same number of anglers with and without stocking; part of the angling shifts to stocked fish, and competition on brown trout 0+ is weak. This is not a demonstrated result: available studies are divided."},
   iPress:{fr:"ⓘ Pressions anthropiques",en:"ⓘ Human pressures"},
   iEsp:{fr:"ⓘ Espèces associées : chabot, vairon, écrevisse",en:"ⓘ Associated species: bullhead, minnow, crayfish"},
-  iEspT:{fr:"Chabot, vairon et chevesne sont toujours simulés ; leurs adultes sont dans le tableau. Le chevesne n'apparaît qu'avec le réchauffement (eau de printemps au-dessus de 12 °C environ réf. {r:KE20}) et remonte la rivière si elle est ouverte. Deux réglages, dans « Espèces » (désactivés par défaut) :\n• Prédation de la truite fario sur chabot et vairon : réduit leur survie d'été avec la densité de truite fario (coefficients 0,05 et 0,10 (choix du modèle), réf. {r:N2000CHA}, {r:DORISVAI}).\n• Écrevisse signal (introduite) : un front remonte la rivière ; il réduit la survie d'été des chabots (coefficient 0,6) et des 0+ de truite fario (0,2) (choix du modèle ; réf. {r:FI13}).",
-   en:"Bullhead, minnow and chub are always simulated; their adults are in the table. Chub only appears with warming (spring water above about 12 °C ref. {r:KE20}) and moves up the river if it is open. Two settings, in “Species” (off by default):\n• Brown trout predation on bullhead and minnow: reduces their summer survival with brown trout density (coefficients 0.05 and 0.10 (model choice), ref. {r:N2000CHA}, {r:DORISVAI}).\n• Signal crayfish (introduced): a front moves up the river; it reduces summer survival of bullheads (coefficient 0.6) and brown trout 0+ (0.2) (model choice; ref. {r:FI13})."},
+  iEspT:{fr:"Chabot, vairon et chevesne sont toujours simulés ; leurs adultes sont dans le tableau. Le chevesne n'apparaît qu'avec le réchauffement (eau de printemps au-dessus de 12 °C environ réf. {r:KE20}) et remonte la rivière si elle est ouverte. Deux réglages, dans « Espèces » (désactivés par défaut) :\n• Prédation de la truite fario sur chabot et vairon : réduit leur survie d'été avec la densité de truite fario (coefficients 0,05 et 0,10 (choix du modèle), réf. {r:N2000CHA}, {r:DORISVAI}).\n• Écrevisse signal (introduite) : un front descend la rivière, de l'amont vers l'aval ; il réduit la survie d'été des chabots (coefficient 0,6) et des 0+ de truite fario (0,2) (choix du modèle ; réf. {r:FI13}).",
+   en:"Bullhead, minnow and chub are always simulated; their adults are in the table. Chub only appears with warming (spring water above about 12 °C ref. {r:KE20}) and moves up the river if it is open. Two settings, in “Species” (off by default):\n• Brown trout predation on bullhead and minnow: reduces their summer survival with brown trout density (coefficients 0.05 and 0.10 (model choice), ref. {r:N2000CHA}, {r:DORISVAI}).\n• Signal crayfish (introduced): a front moves downstream, from upstream to downstream; it reduces summer survival of bullheads (coefficient 0.6) and brown trout 0+ (0.2) (model choice; ref. {r:FI13})."},
   netNote:{fr:"Entrées et sorties amont et aval, échanges de 0+ : départs vers l'aval 27,5 %, arrivées d'amont 70 % des départs.",en:"Upstream and downstream in and out, 0+ exchange: downstream departures 27.5%, arrivals from upstream 70% of departures."},
   /* ajouts regroupes (ex-Object.assign : EAU2, FISH1, POPFISH1, TAILLES1) */
   uwPart:{fr:"Particules en suspension sous l'eau",en:"Suspended particles underwater"},
   flowLink:{fr:"Courant visuel lié à la vitesse par tronçon (radier / mouille)",en:"Visual current tied to speed per reach (riffle / pool)"},
   fishCk:{fr:"Poissons 3D (population simulée, curseur d'année)",en:"3D fish (simulated population, year slider)"},
-  yrLab:{fr:"Année simulée",en:"Simulated year"},yrSeed:{fr:"trajectoire simulée n° ",en:"simulated trajectory #"},yrOne:{fr:"Individus cette année : ",en:"Individuals this year: "},
+  yrLab:{fr:"Année simulée",en:"Simulated year"},yrSeed:{fr:"trajectoire simulée n° ",en:"simulated trajectory #"},yrOne:{fr:"Individus à la fin de l'hiver : ",en:"Individuals at the end of winter: "},
   yrDraw:{fr:"dessinés à moins de 60 m : ",en:"drawn within 60 m: "},yrOther:{fr:"positions illustratives",en:"illustrative positions"},yrPlay:{fr:"Lecture automatique des années",en:"Play years automatically"},yrTraj:{fr:"Trajectoire",en:"Trajectory"},yrTrajT:{fr:"Simulation n° (graine) : une histoire possible de la rivière",en:"Simulation # (seed): one possible history of the river"},yrFold:{fr:"Replier / déplier la barre d'année",en:"Fold / unfold the year bar"},
   rkSize:{fr:"Taille des blocs",en:"Boulder size"},plSize:{fr:"Taille des roseaux et renoncules",en:"Reed and water-crowfoot size"}
 };
@@ -629,7 +633,7 @@ const DATA={
   radier:{"c":"#5fd0e3","n":{"fr":"Radier","en":"Riffle"},"d":{"fr":"Zone peu profonde où l'eau court vite sur des graviers et des galets. La surface est agitée et l'eau bien brassée.","en":"Shallow area where water runs fast over gravel and cobbles. The surface is broken and the water well mixed."},"m":{"fr":"La femelle truite fario creuse son nid de ponte (frayère) dans les graviers. Les études de terrain la placent le plus souvent là où le courant s'accélère, en fin de mouille ou en début de radier, sur des graviers de 2 à 5 cm dans moins de 30 cm d'eau, où l'eau circule dans le gravier et oxygène les œufs. Les jeunes truites vivent aussi dans ces zones.","en":"The female brown trout digs her nest (redd) in the gravel. Field studies most often place it where the current accelerates, at the pool tail or riffle head, on 2 to 5 cm gravel in less than 30 cm of water, where water flows through the gravel and oxygenates the eggs. Young trout also live in these areas."},"f":{"fr":["Profondeur : faible","Courant : rapide","Fond : graviers, galets","Rôle : reproduction, nurserie, nourriture"],"en":["Depth: shallow","Current: fast","Bed: gravel, cobbles","Role: spawning, nursery, food"]},"s":["BM02","BFPP365"]},
   mouille:{"c":"#3f7fdc","n":{"fr":"Mouille","en":"Pool"},"d":{"fr":"Fosse plus profonde où le courant ralentit, creusée le plus souvent à l'extérieur d'une courbe. Le fond y est plus fin (sables, limons).","en":"Deeper hollow where the current slows, usually scoured on the outside of a bend. The bed is finer (sand, silt)."},"m":{"fr":"Les grosses truites y cherchent de la profondeur et des abris. En hiver, des truites fario de plus de 33 cm évitaient les mouilles de moins de 60 cm de profondeur ou presque sans abri (étude du Midwest américain). Dans les courbes, le courant creuse le fond : c'est là que se forment les mouilles les plus profondes. Leur espacement moyen est de 5 à 7 largeurs, avec de fortes variations.","en":"Large trout look there for depth and cover. In winter, brown trout over 33 cm avoided pools shallower than 60 cm or with almost no cover (US Midwest study). In bends, the current scours the bed, which forms the deepest pools. Their average spacing is 5 to 7 widths, with wide variation."},"f":{"fr":["Profondeur : forte (relative)","Courant : lent","Fond : sables, limons","Rôle : abri des adultes"],"en":["Depth: deep (relative)","Current: slow","Bed: sand, silt","Role: shelter for adults"]},"s":["D18","NEH","LWM64","KM78","G94","M95"]},
   meandre:{"c":"#d97757","n":{"fr":"Méandre","en":"Meander"},"d":{"fr":"Courbe naturelle du cours d'eau. Le courant le plus fort est dévié vers l'extérieur de la courbe.","en":"Natural bend of the river. The strongest current is pushed towards the outside of the bend."},"m":{"fr":"Le rayon de courbure des méandres vaut le plus souvent 2 à 3 fois la largeur du lit, quelle que soit la taille de la rivière ; leur forme dépend surtout de la dynamique de l'écoulement. L'eau érode la rive extérieure (concave) et dépose graviers et sables sur la rive intérieure (convexe). Aucun méandre n'est identique : amplitude et longueur varient.","en":"The curvature radius of meanders is most often 2 to 3 times the channel width, whatever the river size; their shape depends mainly on flow dynamics. Water erodes the outer (concave) bank and drops gravel and sand on the inner (convex) bank. No two meanders are alike: amplitude and length vary."},"f":{"fr":["Rayon de courbure : 2 à 3 largeurs (valeur la plus fréquente)","Longueur d'onde : environ 11 largeurs","Érosion : rive concave ; dépôt : rive convexe","Mouilles : surtout dans les courbes ; radiers : entre les courbes"],"en":["Curvature radius: 2 to 3 widths (most frequent)","Wavelength: about 11 widths","Erosion: concave bank; deposition: convex bank","Pools: mostly in bends; riffles: between bends"]},"s":["LW60","W86","NEH"]},
-  concave:{"c":"#c9905a","n":{"fr":"Rive concave","en":"Cut bank"},"d":{"fr":"Berge abrupte à l'extérieur de la courbe, sapée par le courant.","en":"Steep bank on the outside of the bend, undercut by the current."},"m":{"fr":"En reculant peu à peu, elle fait migrer le méandre. Les sous-berges et les racines qu'elle met à nu forment des caches ; dans le modèle, elles comptent comme abri (approximation géométrique, non dessinée).","en":"As it slowly retreats, the meander migrates. The undercuts and roots it exposes form hiding places; in the model they count as cover (geometric approximation, not drawn)."},"f":{"fr":["Pente : forte","Processus : érosion","Habitat : caches, sous-berges"],"en":["Slope: steep","Process: erosion","Habitat: cover, undercut banks"]},"mod":true},
+  concave:{"c":"#c9905a","n":{"fr":"Rive concave","en":"Cut bank"},"d":{"fr":"Berge abrupte à l'extérieur de la courbe, sapée par le courant.","en":"Steep bank on the outside of the bend, undercut by the current."},"m":{"fr":"En reculant peu à peu, elle fait migrer le méandre. Les sous-berges et les racines qu'elle met à nu forment des caches ; dans le modèle, elles comptent comme abri (proxy géométrique ; la couche « Sous-berges » les dessine).","en":"As it slowly retreats, the meander migrates. The undercuts and roots it exposes form hiding places; in the model they count as cover (geometric proxy; the “Undercut banks” layer draws them)."},"f":{"fr":["Pente : forte","Processus : érosion","Habitat : caches, sous-berges"],"en":["Slope: steep","Process: erosion","Habitat: cover, undercut banks"]},"mod":true},
   convexe:{"c":"#e2c46b","n":{"fr":"Banc de convexité","en":"Point bar"},"d":{"fr":"Plage de graviers et de sables en pente douce, à l'intérieur de la courbe.","en":"Gently sloping bar of gravel and sand on the inside of the bend."},"m":{"fr":"Le courant y ralentit et dépose sa charge. Dans le modèle, ces bordures peu profondes et calmes sont favorables aux plus jeunes stades.","en":"The current slows down and drops its load. In the model, these shallow, calm margins are favourable to the youngest stages."},"f":{"fr":["Pente : douce","Processus : dépôt","Fond : graviers, sables"],"en":["Slope: gentle","Process: deposition","Bed: gravel, sand"]},"mod":true},
   ilot:{"c":"#b9c97a","n":{"fr":"Îlot","en":"Mid-channel bar"},"d":{"fr":"Dépôt de graviers au milieu du lit, qui partage le courant en deux bras.","en":"Gravel deposit in the middle of the channel that splits the flow into two arms."},"m":{"fr":"Il se forme là où le courant ralentit sur une zone large. Les crues le déplacent ; s'il est colonisé par la végétation (saules), il se stabilise. Les deux bras offrent des vitesses et des profondeurs différentes.","en":"It forms where the current slows over a wide area. Floods move it; once colonised by vegetation (willows) it becomes stable. The two arms offer different speeds and depths."},"f":{"fr":["Origine : dépôt","Mobile : remanié par les crues","Habitat : diversité des courants"],"en":["Origin: deposition","Mobile: reshaped by floods","Habitat: varied currents"]}},
   blocs:{"c":"#a9a59a","n":{"fr":"Blocs et rochers","en":"Boulders"},"d":{"fr":"Gros blocs posés sur le fond ou émergeant, fréquents dans les rivières à truites à pente assez forte.","en":"Large boulders on the bed or sticking out, common in fairly steep trout streams."},"m":{"fr":"Chaque bloc ralentit le courant juste derrière lui et diversifie les écoulements. Dans le modèle, un bloc compte comme un abri (pondération choisie par le modèle) ; même au maximum du curseur, les blocs ne couvrent qu'environ 18 % de la surface mouillée.","en":"Each boulder slows the current just behind it and diversifies the flow. In the model, a boulder counts as cover (weight chosen by the model); even at the slider maximum, boulders cover only about 18% of the wetted area."},"f":{"fr":["Rôle : abri, ralentissement local du courant","Habitat : invertébrés sous les pierres","Tailles : galets, blocs, gros blocs (rayons choisis par le modèle)","Modèle : 7 % de la surface mouillée à ×1,5 ; 18 % à ×3"],"en":["Role: shelter, local current slowing","Habitat: invertebrates under stones","Sizes: cobbles, boulders, large boulders (radii chosen by the model)","Model: 7% of the wetted area at ×1.5; 18% at ×3"]},"mod":true},
@@ -653,6 +657,7 @@ const RVREFS=[
   {"k":"LOUR93","s":"Delacoste et al. 1993","t":"Delacoste et al. (1993). Frayères de truite de la Neste du Louron. Bulletin Français de la Pêche et de la Pisciculture 331 : 341-356.","u":"https://www.kmae-journal.org/articles/kmae/abs/1993/04/kmae199333102/kmae199333102.html"},
   {"k":"CHEV","s":"BFPP 2003 (Chevenne)","t":"Frayères de truite du torrent de la Chevenne (Haute-Savoie). Bulletin Français de la Pêche et de la Pisciculture (2003).","u":"https://www.kmae-journal.org/10.1051/kmae:2003021"},
   {"k":"EA","s":"Environment Agency (R.-U.)","t":"Environment Agency (Royaume-Uni). The thermal biology of brown trout and Atlantic salmon.","u":"https://assets.publishing.service.gov.uk/media/5a757e3040f0b6397f35edaa/scho1008boue-e-e.pdf"},
+  {"k":"EE95","s":"Elliott et Elliott 1995","t":"Elliott J.M., Elliott J.A. (1995). The critical thermal limits for the bullhead, Cottus gobio, from three populations in north-west England. Freshwater Biology 33 : 411-418 (limite letale 7 jours 27,6 degC chez l'adulte, limite d'alimentation 26,5 degC).","u":"https://onlinelibrary.wiley.com/doi/10.1111/j.1365-2427.1995.tb00403.x"},
   {"k":"EH98","s":"Elliott et Hurley 1998","t":"Elliott J.M., Hurley M.A. (1998). Journal of Animal Ecology 67 : 280-286 (régulation de la population de truites).","u":""},
   {"k":"BM02","s":"Baglinière et Maisse 2002","t":"Baglinière J.L., Maisse G. (2002). La biologie de la truite commune (Salmo trutta L.) dans la rivière Scorff, Bretagne : une synthèse des études de 1972 à 1997. INRA Productions Animales 15(5) : 319-331.","u":"https://productions-animales.org/article/download/3711/11643/28587"},
   {"k":"GARD","s":"FD Gard","t":"Fédération de pêche du Gard. La période de reproduction des truites.","u":"https://www.pechegard.com/la-periode-de-reproduction-des-truites/"},
@@ -1013,7 +1018,7 @@ function rvAffRocks(H){                    // rochers : on retire ceux du lit de
    l'affluent, une usine avec sa conduite jusqu'au ruisseau. Il reste du ruisseau EN AMONT (reference) et EN AVAL (impacte), puis la riviere
    en aval de la confluence. H.PRESS = {k, i, s, x, z, tx, tz, nx, nz, side, lo, hi, ic, tier, lay:{hameau, vaches, usine}} ou null.
    Les marges sont assouplies par paliers (PRT) si aucun emplacement ne convient ; si rien ne convient, rvAff retire d'autres affluents.
-   Aucun impact n'est calcule. */
+   Aucun impact sur la population n'est calcule ICI : les pressions du menu "Pressions anthropiques" agissent dans les blocs PRESS1 et COLM1. */
 const PRT=[{edge:15,mouth:30,mm:5},{edge:8,mouth:18,mm:3},{edge:4,mouth:12,mm:2}];   // paliers : marge apres le pied du versant (m), marge avant la confluence (m), marge a la riviere (m)
 const PRH={n:5,min:3,r:5.8,gap:13,vmid:18};          // hameau : maisons voulues, minimum, rayon d'une maison, distance mini entre maisons, distance preferee au ruisseau (m)
 AFFS.press="none";                                  // choix de l'utilisateur : none | hameau | vaches | usine (defaut : aucune)
@@ -1127,7 +1132,11 @@ TEX.detail=function(){           // grain du sol (texture tuilable)
   tx.anisotropy=renderer.capabilities.getMaxAnisotropy();
   return TEX._detail=tx;
 };
-function disposeObj(o){o.traverse(c=>{if(c.geometry)c.geometry.dispose();if(c.material){(Array.isArray(c.material)?c.material:[c.material]).forEach(m=>m.dispose());}});}
+/* rvTex = textures creees PAR ce module (donc non partagees) : elles sont liberees avec lui. customDepthMaterial et le tampon d'instances ne le sont pas par material.dispose(). */
+function disposeObj(o){o.traverse(c=>{if(c.geometry)c.geometry.dispose();
+  if(c.material){(Array.isArray(c.material)?c.material:[c.material]).forEach(m=>{(m.userData&&m.userData.rvTex||[]).forEach(t=>t&&t.dispose&&t.dispose());m.dispose();});}
+  if(c.customDepthMaterial)c.customDepthMaterial.dispose();
+  if(c.isInstancedMesh&&c.dispose)c.dispose();});}
 function refreshMaterials(){scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true);}});}
 // Normales lissees pour une geometrie non indexee (sommets dupliques)
 function smoothNormals(g){
@@ -1490,7 +1499,7 @@ defModule({id:"terrain",nom:{fr:"Relief et lit",en:"Terrain and bed"},
 /* Le courant VISUEL suit la vitesse du moteur (Q / section, rvGranulo) : plus rapide en radier, plus lent en mouille.
    Methode : coordonnee d'ecoulement deformee X'(s) = somme de ds / c(s) ; le motif d'ondes avance a la vitesse c0 dans X', donc a c0 x c(s) dans le lit,
    sans derive dans le temps. c = (u / mediane)^0,8, borne entre RVFLO.cmin et RVFLO.cmax. Le curseur "Vitesse du courant (visuelle)" reste un multiplicateur global. */
-const RVUWC={part:true,link:true};   /* defauts : cochees (choix de l'utilisateur, 26 oct.) */
+const RVUWSET={part:true,link:true};   /* defauts : cochees (choix de l'utilisateur, 26 oct.) */
 const RVFLO={cmin:0.55,cmax:1.7,lisse:6,expo:0.8};
 function rvFlowBuild(H){
   const N=H.N,U=new Float32Array(N),Kc=new Float32Array(N).fill(1),X=new Float64Array(N),raw=new Float32Array(N),sm=new Float32Array(N);
@@ -1509,11 +1518,11 @@ function rvFlowBuild(H){
 function rvFlowApply(){
   const m=MODS.find(x=>x.id==="eau"),F=window.RVFL;if(!m||!m.obj||!F||!m.obj.geometry)return;
   const at=m.obj.geometry.attributes.aFlow;if(!at)return;
-  const S=RVUWC.link?F.W:F.S,A=at.array;for(let v=0;v<S.length;v++)A[2*v]=S[v];at.needsUpdate=true;
+  const S=RVUWSET.link?F.W:F.S,A=at.array;for(let v=0;v<S.length;v++)A[2*v]=S[v];at.needsUpdate=true;
 }
 (function(){const a=document.getElementById("ckUWPart"),b=document.getElementById("ckFlowLink");
-  if(a)a.onchange=()=>{RVUWC.part=a.checked;};
-  if(b)b.onchange=()=>{RVUWC.link=b.checked;rvFlowApply();};})();
+  if(a)a.onchange=()=>{RVUWSET.part=a.checked;};
+  if(b)b.onchange=()=>{RVUWSET.link=b.checked;rvFlowApply();};})();
 /* ===== FIN BLOC EAU2 (donnees) ===== */
 
 /* ----- Module : eau de la riviere (ruban qui suit le lit) ----- */
@@ -1541,7 +1550,7 @@ defModule({id:"eau",nom:{fr:"Eau",en:"Water"},
         Dp[v]=H.WL[i]-H.height(x,z);
         const u=lat/H.HW[i];
         Sp[v]=(0.3+0.9*(1-H.P[i]))*Math.max(0.15,1-0.7*u*u);
-        Fl[v*2]=RVUWC.link?RVX[i]:H.S[i];Fl[v*2+1]=lat;Rk[v]=rockFoam(x,z);RVXS[v]=H.S[i];RVXW[v]=RVX[i];
+        Fl[v*2]=RVUWSET.link?RVX[i]:H.S[i];Fl[v*2+1]=lat;Rk[v]=rockFoam(x,z);RVXS[v]=H.S[i];RVXW[v]=RVX[i];
       }
     }
     const idx=new Uint32Array((rows-1)*(M-1)*6);let w=0;
@@ -1928,7 +1937,11 @@ transformed.x+=(sin(rvPh)+0.45*sin(rvPh*2.7))*${amp.toFixed(3)}*uWind*rvH*rvH;
 transformed.z+=cos(rvPh*0.83)*${(amp*0.6).toFixed(3)}*uWind*rvH*rvH;
 ${far>0?`transformed*=1.0-smoothstep(${(far*0.7).toFixed(1)},${far.toFixed(1)},distance(cameraPosition,(modelMatrix*vec4(rvIp,1.0)).xyz));`:""}`);
   };
+  rvProgKey(mat,"sway "+amp+" "+href+" "+far);
 };
+/* Three.js r128 identifie un programme par customProgramCacheKey(), qui renvoie par defaut le TEXTE de onBeforeCompile : il est identique pour toutes les vegetations,
+   donc elles partageaient le premier shader compile, avec SES amplitudes et SES distances. On ajoute donc les valeurs ecrites en dur dans le shader a la cle. */
+function rvProgKey(mat,k){const d=mat.userData;d.rvKey=(d.rvKey||"")+"|"+k;mat.customProgramCacheKey=()=>d.rvKey;}
 // Especes : longueur du tronc (m), embranchements, angles, port retombant ou dresse...
 VEG.SP={
   aulne:{len:8.5,trunkR:0.26,depth:3,nb:[5,3,2],split:[0.35,1],ang:0.85,up:0.35,lenF:0.55,radF:0.55,wig:1,droop:0,droopFrom:9,leaf:1.3,leafN:6,bark:[0.16,0.15,0.14],multi:0.3,lean0:0.08},
@@ -2174,14 +2187,17 @@ defModule({id:"herbes",nom:{fr:"Herbes et roseaux",en:"Grasses and reeds"},
       if(r()<0.3&&H.fbm(x*0.035+sdd*2,z*0.035+11)>0.56){const fh=0.22+0.25*r();G5.push({x:x+(r()-0.5)*0.3,y:y-0.02,z:z+(r()-0.5)*0.3,rot:r()*6.283,w:fh*1.1,h:fh,c:[0.9+0.2*r(),0.9+0.2*r(),0.9+0.2*r()]});}
     }
     // 3) helophytes en massifs : roseaux et laiches en bordure, surtout cote interieur des courbes
-    H.RS=new Float32Array(H.N);for(let n=0,N3=Math.round(6000*k);n<N3;n++){
-      const i=iA+Math.floor(r()*(iB-iA));
+    /* ABRI4 : les roseaux comptent comme abri (H.RS -> rvAbri -> survie). Ils ont donc leur propre tirage (r3), independant du nombre d'herbes
+       dessinees avant, et le compte reste COMPLET a toutes les qualites : seul l'affichage est allege (garde). */
+    const r3=VEG.rng(H.seed*17+91),garde=n=>k>=1||Math.floor((n+1)*k)>Math.floor(n*k);
+    H.RS=new Float32Array(H.N);for(let n=0,N3=6000;n<N3;n++){
+      const i=iA+Math.floor(r3()*(iB-iA));
       if(H.fbm(H.S[i]/40,(H.seed%53)+2.5)<0.43)continue;
-      const inner=-(Math.sign(H.VP[i])||1),side=r()<0.75?inner:-inner,lat=side*(H.HW[i]+(r()-0.65)*2.4);
-      const x=H.X[i]+H.NX[i]*lat+(r()-0.5),z=H.Zc[i]+H.NZ[i]*lat+(r()-0.5),y=H.height(x,z),dep=H.Q.wl-y;
-      if(dep>0.25||dep<-0.5||(dep>0.08&&r()<0.5)||(H.P[i]<0.15&&r()<0.6)||ucx())continue;
-      if(r()<0.55){H.RS[i]=Math.min(1,H.RS[i]+0.05);const hh=(1.0+0.7*r())*RVPLS.size;G3.push({x,y:y-0.05,z,rot:r()*6.283,w:hh*0.5,h:hh,c:[0.85+0.2*r(),0.95,0.95]});}
-      else if(dep<-0.05){const hh=0.4+0.3*r();G4.push({x,y:y-0.03,z,rot:r()*6.283,w:hh*1.1,h:hh,c:[0.9,0.95+0.1*r(),0.9]});}
+      const inner=-(Math.sign(H.VP[i])||1),side=r3()<0.75?inner:-inner,lat=side*(H.HW[i]+(r3()-0.65)*2.4);
+      const x=H.X[i]+H.NX[i]*lat+(r3()-0.5),z=H.Zc[i]+H.NZ[i]*lat+(r3()-0.5),y=H.height(x,z),dep=H.Q.wl-y;
+      if(dep>0.25||dep<-0.5||(dep>0.08&&r3()<0.5)||(H.P[i]<0.15&&r3()<0.6)||ucx())continue;
+      if(r3()<0.55){H.RS[i]=Math.min(1,H.RS[i]+0.05);const hh=(1.0+0.7*r3())*RVPLS.size,o={x,y:y-0.05,z,rot:r3()*6.283,w:hh*0.5,h:hh,c:[0.85+0.2*r3(),0.95,0.95]};if(garde(n))G3.push(o);}
+      else if(dep<-0.05){const hh=0.4+0.3*r3(),o={x,y:y-0.03,z,rot:r3()*6.283,w:hh*1.1,h:hh,c:[0.9,0.95+0.1*r3(),0.9]};if(garde(n))G4.push(o);}
     }
     if(G1.length)mesh("herbe",G1,3,140,0.10,false,0.03);
     if(G2.length)mesh("herbe",G2,3,90,0.06,false,0.03);
@@ -2231,6 +2247,7 @@ defModule({id:"herbiers",nom:{fr:"Herbiers aquatiques (renoncules, mousses)",en:
     const crown=(x,z)=>{const l=G.get(Math.floor(x/8)*10007+Math.floor(z/8));let m=0;if(l)for(const t of l)m=Math.max(m,1-ss(t.rc*0.8,t.rc*1.15,Math.hypot(x-t.x,z-t.z)));return m;};   // 1 = sous un houppier
     // 1) renoncules : cases de 1 m x 0,8 m ; probabilite = courant (peu de mouille) x profondeur (optimum ~35 cm) x lumiere x taches allongees dans le sens du courant
     const R1=[];H.HB=new Float32Array(H.N);let best=null,bestN=0;
+    const garde=j=>k>=1||Math.floor((j+1)*k)>Math.floor(j*k);   /* ABRI4 : garde la part k des touffes pour l'affichage */
     for(let i=iA;i<iB;i+=st){
       const w=1-ss(0.35,0.7,H.P[i]),sun=Math.pow(1-ss(0.12,0.45,SH[i]),1.5);   // renoncules : aucune dans une section ombragee (SH > 0,45)
       if(w<0.05||sun<0.05)continue;
@@ -2240,11 +2257,12 @@ defModule({id:"herbiers",nom:{fr:"Herbiers aquatiques (renoncules, mousses)",en:
         if(H.Q.zone!==0||H.Q.isl>0.3)continue;
         const dd=H.WL[i]-y,wd=Math.max(0,1-Math.abs(dd-0.35)/0.5);if(wd<=0)continue;
         const patch=ss(0.50,0.62,H.fbm(H.S[i]/8+(H.seed%31),lat/2.2+(H.seed%17)*0.7));
-        const n=Math.floor(patch*w*sun*wd*(1-ss(0.05,0.35,crown(p.x,p.z)))*4.6*k*RVHB.mult+r());
+        const n=Math.floor(patch*w*sun*wd*(1-ss(0.05,0.35,crown(p.x,p.z)))*4.6*RVHB.mult+r());   /* ABRI4 : sans k. Les renoncules comptent comme abri (H.HB) : on en tire toujours autant, on en dessine moins (garde) */
         for(let j=0;j<n;j++){
           const ox=(r()-0.5)*1.0,oz=(r()-0.5)*0.8,x=p.x+dirx*ox+H.NX[i]*oz,z=p.z+dirz*ox+H.NZ[i]*oz,yy=H.height(x,z);
           if(H.Q.zone!==0||H.WL[i]-yy<0.06||crown(x,z)>0.35)continue;
-          R1.push({x,y:yy-0.02,z,yaw:yaw+(r()-0.5)*0.5,len:Math.min(1.1,0.3+(H.WL[i]-yy)*0.9)*(0.8+0.4*r())*RVPLS.size,lean:0.45+0.5*(1-H.P[i])*(0.7+0.3*r()),g:0.8+0.4*r()});
+          const o={x,y:yy-0.02,z,yaw:yaw+(r()-0.5)*0.5,len:Math.min(1.1,0.3+(H.WL[i]-yy)*0.9)*(0.8+0.4*r())*RVPLS.size,lean:0.45+0.5*(1-H.P[i])*(0.7+0.3*r()),g:0.8+0.4*r()};
+          if(garde(j))R1.push(o);   /* l'objet est TOUJOURS construit : il consomme les memes tirages, donc H.HB est identique a toutes les qualites */
         }
         if(n){H.HB[i]=Math.min(1,H.HB[i]+n*0.06);if(Math.abs(p.x)<130&&n>bestN){bestN=n;best={x:p.x,y:H.WL[i],z:p.z,i};}}
       }
@@ -2552,7 +2570,7 @@ defModule({id:"galets3d",nom:{fr:"Galets et graviers en 3D (points)",en:"3D pebb
       for(let q=0;q<700;q++){const v=Math.floor(120+rr()*135);g2.fillStyle="rgba("+v+","+v+","+Math.floor(v*0.97)+","+(0.25+0.5*rr())+")";g2.beginPath();g2.arc(rr()*S,rr()*S,0.5+rr()*2.2,0,6.283);g2.fill();}
       for(let q=0;q<5;q++){g2.strokeStyle="rgba(90,90,90,0.16)";g2.lineWidth=1+rr()*1.5;g2.beginPath();g2.moveTo(rr()*S,rr()*S);g2.bezierCurveTo(rr()*S,rr()*S,rr()*S,rr()*S,rr()*S,rr()*S);g2.stroke();}
       const t2=new THREE.CanvasTexture(cv);t2.wrapS=t2.wrapT=THREE.RepeatWrapping;t2.encoding=THREE.sRGBEncoding;return t2;})();
-    const mat=new THREE.MeshStandardMaterial({map:ptx,roughness:0.8,metalness:0,vertexColors:true});
+    const mat=new THREE.MeshStandardMaterial({map:ptx,roughness:0.8,metalness:0,vertexColors:true});mat.userData.rvTex=[ptx];   /* texture refaite a chaque construction : liberee avec le module (disposeObj) */
     for(let v=0;v<NV;v++){                                    // 3 formes de galet : sphere deformee, normales lisses
       const g=new THREE.IcosahedronGeometry(1,det),pp=g.attributes.position,a=v*2.17+0.6,b=v*1.31+1.9;
       for(let k=0;k<pp.count;k++){const x=pp.getX(k),y=pp.getY(k),z=pp.getZ(k);
@@ -2625,7 +2643,16 @@ function rvBois(H,r,k,nr,step){
   const cnt=b=>Math.max(0,Math.round(k*BMC.mult*(b[0]+b[1]*r())));
   const spots=n=>{const a=[];for(let q=0;q<n;q++)a.push((q+0.15+0.7*r())/n);return a;};        // positions reparties au hasard (pas de paquets)
   const idxU=u=>H.idx(-285+570*u),sd=()=>r()<0.5?-1:1;
+  const SPAS=0.3,qPas=Math.max(1,Math.round(step/SPAS));   /* ABRI4 : pas de reference de la ligne centrale (0,3 m) ; qPas = 1 point DESSINE sur qPas, selon la qualite */
+  const sub=a=>{if(qPas<2)return a;const o=[];for(let j=0;j<a.length;j+=qPas)o.push(a[j]);if(o.length<2||o[o.length-1]!==a[a.length-1])o.push(a[a.length-1]);return o;};
+  const tubeQ=(pts,rd,n,cf,o)=>tube(sub(pts),sub(rd),n,cf,o);
+  const rm=VEG.rng(H.seed*37+13);   /* ABRI4 : bruit des maillages (facettes, ondulations) : tirage SEPARE, pour que la pose des pieces ne depende pas de la finesse du maillage */
   const mark=(x,z,w)=>{const q=H.query(x,z),i=q.i;if(Math.abs(q.lat)<H.HW[i]+0.3)BM[i]=Math.min(1,BM[i]+w);};
+  /* ABRI4 : marque l'abri tous les 0,3 m le long d'un tronc, quel que soit le pas du maillage (step), sinon l'indice BM baisserait en qualite Moyenne ou Basse */
+  const markLine=(pts,w,wl)=>{const PAS=0.3;let reste=0;
+    for(let j=0;j<pts.length-1;j++){const a=pts[j],b=pts[j+1],d=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);if(!(d>1e-6))continue;
+      for(let sD=reste;sD<d;sD+=PAS){const t=sD/d;if(a[1]+(b[1]-a[1])*t<wl+0.9)mark(a[0]+(b[0]-a[0])*t,a[2]+(b[2]-a[2])*t,w);}
+      reste=Math.max(0,PAS-((d-reste)%PAS));}};
   function frame(pts,j){const a=pts[Math.max(0,j-1)],b=pts[Math.min(pts.length-1,j+1)];
     let dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];const l=Math.hypot(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;
     let ux,uy,uz;if(Math.abs(dy)>0.92){ux=0;uy=dz;uz=-dy;}else{ux=-dz;uy=0;uz=dx;}
@@ -2641,11 +2668,11 @@ function rvBois(H,r,k,nr,step){
       P2.push(pts[m0-1].slice());R2.push(rd[m0-1]);pts=P2;rd=R2;}}
     {const kr=(1+(o.ov||0))*1.03;for(let j=0;j<pts.length-1;j++){if(rd[j]+rd[j+1]<0.03)continue;B.cap.push(pts[j][0],pts[j][1],pts[j][2],rd[j]*kr,pts[j+1][0],pts[j+1][1],pts[j+1][2],rd[j+1]*kr);}}   /* OBJ4 */   /* OBJ3 : capsules de collision (racines, branches, troncs de plus de 1,5 cm de rayon moyen) */
     const m=pts.length,b0=B.p.length/3,F=[],e=o.ov||0,circ=6.2832*Math.max(rd[0],rd[m-1],0.012),ut=Math.max(1,Math.round(circ/0.5)),W=n+1;let v=0;
-    const jg=[];for(let q=0;q<n;q++)jg.push(r()-0.5);
+    const jg=[];for(let q=0;q<n;q++)jg.push(rm()-0.5);
     for(let j=0;j<m;j++){
       const f=frame(pts,j),jt=[];F.push(f);
       if(j)v+=Math.hypot(pts[j][0]-pts[j-1][0],pts[j][1]-pts[j-1][1],pts[j][2]-pts[j-1][2])/0.5;
-      for(let q=0;q<n;q++)jt.push(1+(r()-0.5)*0.1);
+      for(let q=0;q<n;q++)jt.push(1+(rm()-0.5)*0.1);
       for(let q=0;q<=n;q++){const qq=q%n,an=qq/n*6.2832,cx=Math.cos(an),sx=Math.sin(an),nx=f[0]*cx+f[3]*sx,ny=f[1]*cx+f[4]*sx,nz=f[2]*cx+f[5]*sx,rr=rd[j]*jt[qq]*(1+e*Math.cos(2*an+(o.oa||0))),last=j===m-1;
         B.p.push(pts[j][0]+nx*rr,pts[j][1]+ny*rr+(last?(o.sl?o.sl*cx*rd[j]:0)+(o.jag?jg[qq]*o.jag*rd[j]:0):0),pts[j][2]+nz*rr);
         B.n.push(nx,ny,nz);B.u.push(o.fu!==undefined?o.fu:q/n*ut,v);
@@ -2666,13 +2693,13 @@ function rvBois(H,r,k,nr,step){
   const rootF=wl=>{const b=RT[Math.floor(r()*3)],v=0.85+0.25*r();return (pt,ny,t)=>{const w=pt[1]<wl+0.05?0.65:1;return [b[0]*v*w,b[1]*v*w,b[2]*v*w*(1-0.1*t)];};};
   // branche ramifiee recursive : se courbe au hasard, pend sous l'effet de gr, ne traverse pas le sol ; sert aux houppiers, racines de souche, branchages
   function limb(o,d,len,r0,depth,wl,bc,gr){
-    const ns=Math.max(3,Math.round(len/(step*0.9))),pts=[o.slice()],rd=[r0],ds=[d.slice()];let p=o.slice(),dd=d.slice();
+    const ns=Math.max(3,Math.round(len/(SPAS*0.9))),pts=[o.slice()],rd=[r0],ds=[d.slice()];let p=o.slice(),dd=d.slice();
     for(let j=1;j<=ns;j++){
-      dd=[dd[0]+(r()-0.5)*0.26,dd[1]+(r()-0.5)*0.2-gr,dd[2]+(r()-0.5)*0.26];const l=Math.hypot(dd[0],dd[1],dd[2])||1;dd=[dd[0]/l,dd[1]/l,dd[2]/l];
+      dd=[dd[0]+(rm()-0.5)*0.26,dd[1]+(rm()-0.5)*0.2-gr,dd[2]+(rm()-0.5)*0.26];const l=Math.hypot(dd[0],dd[1],dd[2])||1;dd=[dd[0]/l,dd[1]/l,dd[2]/l];
       p=[p[0]+dd[0]*len/ns,p[1]+dd[1]*len/ns,p[2]+dd[2]*len/ns];
       const g=rvMeshH(H,p[0],p[2])+0.02;if(p[1]<g)p[1]=g;
       pts.push(p);rd.push(r0*(1-0.88*j/ns)+0.004);ds.push(dd);}
-    tube(pts,rd,Math.max(4,nb-(2-depth)),bc,{});
+    tubeQ(pts,rd,Math.max(4,nb-(2-depth)),bc,{});
     if(depth>0){const nc=1+Math.floor(r()*2.3);for(let q=0;q<nc;q++){const j=1+Math.floor(r()*(ns-1)),dj=ds[j],dn=[dj[0]+(r()-0.5)*1.8,dj[1]+(r()-0.2)*0.6,dj[2]+(r()-0.5)*1.8],l=Math.hypot(dn[0],dn[1],dn[2])||1;
       limb(pts[j],[dn[0]/l,dn[1]/l,dn[2]/l],len*(0.4+0.3*r()),rd[j]*0.6,depth-1,wl,bc,gr);}}
   }
@@ -2682,7 +2709,7 @@ function rvBois(H,r,k,nr,step){
      en eau plus profonde elle doit etre accrochee a un tronc (arbre tombe : pres du bout ; tronc en travers : sur l'axe) : l'origine est SUR le tronc, le bout repose au fond s'il est peu profond, sinon il flotte a la surface, retenu par le tronc.
      dry() rejoue l'ancien dessin pour consommer exactement les MEMES tirages (souches, troncs et positions du reste du bois ne bougent pas), puis jette sa geometrie ; les nouvelles branches utilisent leur propre generateur rb. */
   const rb=VEG.rng((((H.seed|0)+7)*2654435761>>>0)%2147483647||12345);
-  const tubeB=(p,d,n,c,o)=>{const q=r;r=rb;try{tube(p,d,n,c,o);}finally{r=q;}};   // tube() tire ses irregularites dans r : on lui donne rb, pour ne pas toucher au tirage du reste du bois
+  const tubeB=(p,d,n,c,o)=>{const q=r;r=rb;try{tubeQ(p,d,n,c,o);}finally{r=q;}};   // tube() tire ses irregularites dans r : on lui donne rb, pour ne pas toucher au tirage du reste du bois
   const dry=fn=>{const a=B.p.length,b=B.n.length,c=B.u.length,d=B.c.length,e=B.i.length,f=B.cap.length;fn();B.p.length=a;B.n.length=b;B.u.length=c;B.c.length=d;B.i.length=e;B.cap.length=f;};
   function limbS(o,d,len,r0,depth,wl,bc,gr){   // meme sens que limb() (3D, retombe de gr, ne traverse pas le sol) mais lisse
     const ns=Math.max(6,Math.round(len/0.25)),ds=len/ns,pts=[o.slice()],rd=[r0],dirs=[d.slice()];let p=o.slice(),dd=d.slice(),bx=0,bz=0,by=0;
@@ -2711,7 +2738,7 @@ function rvBois(H,r,k,nr,step){
     dry(()=>limb(org,d,l,th,dp,wl,bc,gr));
     if(at){const u=(at.sym?(rb()-0.5)*2:-rb())*at.span,x=at.p[0]+Math.cos(at.ang)*u,z=at.p[2]+Math.sin(at.ang)*u;
       brB(x,z,at.ta+(rb()<0.5?0:Math.PI)+(rb()-0.5)*1.0,l,th,dp,wl,bc,1,at.p[1]);return true;}
-    if(wl-rvMeshH(H,org[0],org[2])>0.3)return false;
+    if(wl-H.height(org[0],org[2])>0.3)return false;   /* ABRI4 : decision sur le relief exact ; la branche reste posee sur le maillage dessine (brB) */
     brB(org[0],org[2],Math.atan2(d[2],d[0]),l,th,dp,wl,bc,0,0);return true;}
   /* ===== FIN BLOC BRANCHES1 ===== */
   // racine a plat : suit le sol (descend la berge dans l'eau) ; free = quitte le sol au bord de l'eau et pend dans le vide (sous-berge)
@@ -2721,7 +2748,7 @@ function rvBois(H,r,k,nr,step){
       let y=g+rr*0.5+(j?0:0.05);
       if(free&&inw){if(yE===null){yE=pts.length?pts[pts.length-1][1]:y;sE=s;}y=Math.max(wl-0.25,yE-0.1*(s-sE)-0.5*(s-sE)*(s-sE));}
       pts.push([px,y,pz]);rd.push(rr);}
-    tube(pts,rd,Math.max(4,nb-1),rf,{});
+    tubeQ(pts,rd,Math.max(4,nb-1),rf,{});
     if(depth>0){const nc=1+Math.floor(r()*2);for(let q=0;q<nc;q++){const j=1+Math.floor(r()*(ns-1));
       groot(pts[j][0],pts[j][2],yaw+(r()<0.5?-1:1)*(0.5+0.6*r()),len*(0.4+0.3*r()),rd[j]*0.65,depth-1,free&&r()<0.5,wl,rf);}}
   }
@@ -2735,14 +2762,16 @@ function rvBois(H,r,k,nr,step){
   }
   function wad(x,z,wl,big){
     let g=H.height(x,z);if(H.Q.isl>0.3||Math.abs(x)>288)return null;
-    {let okS=false;for(const so of [[0,0],[1.2,0],[-1.2,0],[0,1.2],[0,-1.2],[2.2,0],[-2.2,0],[0,2.2],[0,-2.2]]){const xx=x+so[0],zz=z+so[1],g0=rvMeshH(H,xx,zz);let gl=g0,gh=g0;
-      for(let k=0;k<8;k++){const a=k*0.785,hh=rvMeshH(H,xx+Math.cos(a)*1.0,zz+Math.sin(a)*1.0);if(hh<gl)gl=hh;if(hh>gh)gh=hh;}
-      if(gh-gl<=0.45){x=xx;z=zz;g=gl+0.35*(g0-gl);okS=true;break;}}
-     if(!okS)return null;}   /* SOUCHE1 : site plat (<= 45 cm de denivele sur 2 m), decale de 1,2 ou 2,2 m si besoin ; base calee vers le point bas */   /* DECOR2 : site refuse si le fond varie de plus de 45 cm sur 2 m ; base calee vers le point bas */
+    {let okS=false;for(const so of [[0,0],[1.2,0],[-1.2,0],[0,1.2],[0,-1.2],[2.2,0],[-2.2,0],[0,2.2],[0,-2.2]]){const xx=x+so[0],zz=z+so[1],g0=H.height(xx,zz);let gl=g0,gh=g0;
+      for(let k=0;k<8;k++){const a=k*0.785,hh=H.height(xx+Math.cos(a)*1.0,zz+Math.sin(a)*1.0);if(hh<gl)gl=hh;if(hh>gh)gh=hh;}
+      if(gh-gl<=0.45){x=xx;z=zz;okS=true;break;}}
+     if(!okS)return null;
+     /* ABRI4 : le site est CHOISI sur le relief exact (meme resultat a toutes les qualites) ; la hauteur de pose, elle, suit le maillage DESSINE (regle COLLE1) */
+     {const g0=rvMeshH(H,x,z);let gl=g0;for(let k=0;k<8;k++){const a=k*0.785,hh=rvMeshH(H,x+Math.cos(a)*1.0,z+Math.sin(a)*1.0);if(hh<gl)gl=hh;}g=gl+0.35*(g0-gl);}}   /* SOUCHE1 : site plat (<= 45 cm de denivele sur 2 m), decale de 1,2 ou 2,2 m si besoin ; base calee vers le point bas */   /* DECOR2 : site refuse si le fond varie de plus de 45 cm sur 2 m ; base calee vers le point bas */
     const rs=(0.12+0.28*Math.pow(r(),1.2))*(big?1.25:1),Ls=0.3+(0.35+rs*3.2)*Math.pow(r(),1.3),yaw=r()*6.28,tilt=0.5+0.9*r(),
-      d=[Math.sin(tilt)*Math.cos(yaw),Math.cos(tilt),Math.sin(tilt)*Math.sin(yaw)],b=[x,g+rs*0.9,z],m=Math.max(3,Math.round(Ls/step)+1),pts=[],rd=[];
+      d=[Math.sin(tilt)*Math.cos(yaw),Math.cos(tilt),Math.sin(tilt)*Math.sin(yaw)],b=[x,g+rs*0.9,z],m=Math.max(3,Math.round(Ls/SPAS)+1),pts=[],rd=[];
     for(let j=0;j<m;j++){const t=j/(m-1);pts.push([b[0]+d[0]*Ls*t,Math.max(g+rs*0.5,b[1]+d[1]*Ls*t),b[2]+d[2]*Ls*t]);rd.push(rs*(1-0.2*t)*(1+0.9*Math.exp(-t*Ls/0.35)));}
-    const rf=rootF(wl);tube(pts,rd,nr,rf,{sl:0.2+0.5*r(),jag:0.45,caps:[1],ov:0.14});   /* SOUCHE2 : tronc et racines de la meme couleur ; la coupe de la base est cachee dans la plaque de racines */
+    const rf=rootF(wl);tubeQ(pts,rd,nr,rf,{sl:0.2+0.5*r(),jag:0.45,caps:[1],ov:0.14});   /* SOUCHE2 : tronc et racines de la meme couleur ; la coupe de la base est cachee dans la plaque de racines */
     const nrt=9+Math.floor(r()*7);
     {let ux=d[2],uy=0,uz=-d[0];{const ul=Math.hypot(ux,uz);if(ul<0.2){ux=1;uz=0;}else{ux/=ul;uz/=ul;}}   /* SOUCHE2 : axes perpendiculaires au tronc */
     const vx=d[1]*uz-d[2]*uy,vy=d[2]*ux-d[0]*uz,vz=d[0]*uy-d[1]*ux;
@@ -2772,7 +2801,7 @@ function rvBois(H,r,k,nr,step){
     else{off=1.5+r()*6;lat=side*(hw+off);ang=ta+(r()<0.5?0:Math.PI)+(r()-0.5)*0.9;L=Math.min(L,6.5);}
     const x0=H.X[i]+nx*lat,z0=H.Zc[i]+nz*lat,g0=H.height(x0,z0);
     if(H.Q.isl>0.3||Math.abs(x0)>288)return null;
-    const rad0=Math.min(BMC.Rmax,(0.04+0.03*Math.pow(L,0.85))*(0.55+0.9*r())*(kind==="span"?1.15:1)),n=Math.max(3,Math.round(L/step)),tap=0.3+0.25*r(),ca=Math.cos(ang),sa=Math.sin(ang),
+    const rad0=Math.min(BMC.Rmax,(0.04+0.03*Math.pow(L,0.85))*(0.55+0.9*r())*(kind==="span"?1.15:1)),n=Math.max(3,Math.round(L/SPAS)),tap=0.3+0.25*r(),ca=Math.cos(ang),sa=Math.sin(ang),
       wa=(0.008+0.022*r())*L,ph=r()*6.28,ph2=r()*6.28,hov=wl+0.1+0.35*r(),fl=kind==="tree"?1:0.35,dip=rad0*(0.2+0.6*r());
     const pts=[],rd=[],gs=[];
     for(let j=0;j<=n;j++){const t=j/n,o=(Math.sin(t*3.1+ph)+0.5*Math.sin(t*7+ph2))*wa*t,x=x0+ca*L*t-sa*o,z=z0+sa*L*t+ca*o,g=H.height(x,z),
@@ -2784,7 +2813,7 @@ function rvBois(H,r,k,nr,step){
       const hl=[];for(let j=0;j<=n;j++){while(hl.length>=2){const a=hl[hl.length-2],b=hl[hl.length-1];if((pts[b][1]-pts[a][1])*(sx[j]-sx[a])<=(pts[j][1]-pts[a][1])*(sx[b]-sx[a]))hl.pop();else break;}hl.push(j);}
       for(let q=0;q<hl.length-1;q++){const a=hl[q],b=hl[q+1];for(let j=a+1;j<b;j++)pts[j][1]=pts[a][1]+(pts[b][1]-pts[a][1])*(sx[j]-sx[a])/(sx[b]-sx[a]);}}
     const strip=r()<0.35?0.6+0.4*r():0.15*r(),moss=r()<0.55?BMC.moss*r():0,cf=barkF(BARK[Math.floor(r()*BARK.length)],moss,strip,wl),wd=kind==="tree"&&r()<0.6;
-    tube(pts,rd,nr,cf,{sl:r()<0.5?0.4+r():0,jag:r()<0.5?0.8:0,caps:wd?[1]:[0,1],ov:0.1,oa:r()*6});
+    tubeQ(pts,rd,nr,cf,{sl:r()<0.5?0.4+r():0,jag:r()<0.5?0.8:0,caps:wd?[1]:[0,1],ov:0.1,oa:r()*6});
     if(wd){const rf=rootF(wl),nrt=5+Math.floor(r()*5);
       for(let q=0;q<nrt;q++){const a=ang+Math.PI+(q/(nrt-1)-0.5)*3.2+(r()-0.5)*0.4,len=rad0*(3.5+4*r())+0.4,dd=[Math.cos(a)*0.8,0.3+0.5*r(),Math.sin(a)*0.8],l=Math.hypot(dd[0],dd[1],dd[2]);
         limb([pts[0][0]+Math.cos(a)*rad0*0.4,pts[0][1]+rad0*0.2,pts[0][2]+Math.sin(a)*rad0*0.4],[dd[0]/l,dd[1]/l,dd[2]/l],len,rad0*(0.3+0.2*r()),1,wl,rf,0.14);}}
@@ -2793,7 +2822,7 @@ function rvBois(H,r,k,nr,step){
       for(let q=0;q<nl;q++){const j=Math.min(n-1,Math.floor(n*(0.3+0.7*r()))),o=pts[j],dt=[pts[j+1][0]-o[0],pts[j+1][1]-o[1],pts[j+1][2]-o[2]],tl=Math.hypot(dt[0],dt[1],dt[2])||1,
           dd=[dt[0]/tl*0.5+(r()-0.5)*1.6,0.3+0.6*r(),dt[2]/tl*0.5+(r()-0.5)*1.6],l=Math.hypot(dd[0],dd[1],dd[2]),f=j/n;
         crown([o[0],o[1]+rd[j]*0.5,o[2]],[dd[0]/l,dd[1]/l,dd[2]/l],(1.0+2.2*r())*(0.5+0.8*f)*Math.min(1.4,L/5+0.5),rd[j]*(0.28+0.2*r()),rd[j]>0.1?2:1,wl,barkF(BARK[1],0,strip*0.5,wl),0.05);}}
-    for(const p of pts)if(p[1]<wl+0.9)mark(p[0],p[2],0.12+rd[0]*1.2);
+    markLine(pts,0.12+rd[0]*1.2,wl);   /* ABRI4 : etait un marquage par point du maillage, donc dependant de la qualite */
     st[kind]++;
     const mid=pts[Math.floor(n/2)];H.query(mid[0],mid[2]);
     return {x:mid[0],z:mid[2],i:H.Q.i,inCh:Math.abs(H.Q.lat)<hw,size:L*rad0,tip:pts[n],mid,ang,ta,wl,L};
@@ -2816,9 +2845,9 @@ function rvBois(H,r,k,nr,step){
   // 5) souches de berge : pied evase, sommet casse, racines a plat
   for(const u of spots(cnt(BMC.stump))){const i=idxU(u),side=sd(),hw=H.HW[i],lat=side*(hw+0.5+r()*5.5),x=H.X[i]+H.NX[i]*lat,z=H.Zc[i]+H.NZ[i]*lat,g=H.height(x,z),wl=H.WL[i];
     if(H.Q.isl>0.3||g<wl+0.08||Math.abs(x)>288)continue;
-    const h=0.3+Math.pow(r(),1.6)*1.4,rs=0.12+0.3*Math.pow(r(),1.3),m=Math.max(3,Math.round(h/step)+1),ln=(r()-0.5)*0.3,pts=[],rd=[];
+    const h=0.3+Math.pow(r(),1.6)*1.4,rs=0.12+0.3*Math.pow(r(),1.3),m=Math.max(3,Math.round(h/SPAS)+1),ln=(r()-0.5)*0.3,pts=[],rd=[];
     for(let j=0;j<m;j++){const t=j/(m-1);pts.push([x+ln*t,g-0.05+(h+0.05)*t,z]);rd.push(rs*(1-0.1*t)*(1+0.45*Math.exp(-t*h/0.25)));}
-    tube(pts,rd,nr,barkF(BARK[Math.floor(r()*BARK.length)],r()<0.5?0.6:0,r()<0.3?0.5:0,wl),{sl:0.3+r()*1.3,jag:0.9,caps:[1],ov:0.1});
+    tubeQ(pts,rd,nr,barkF(BARK[Math.floor(r()*BARK.length)],r()<0.5?0.6:0,r()<0.3?0.5:0,wl),{sl:0.3+r()*1.3,jag:0.9,caps:[1],ov:0.1});
     const rf=rootF(wl),nrt=4+Math.floor(r()*5),a0=r()*6.28;
     for(let q=0;q<nrt;q++){const a=a0+q/nrt*6.28+(r()-0.5)*0.6;groot(x+Math.cos(a)*rs*0.6,z+Math.sin(a)*rs*0.6,a,rs*(3+4*r())+0.4,rs*(0.3+0.2*r()),1,false,wl,rf);}
     st.stump++;}
@@ -2851,7 +2880,7 @@ function rvBois(H,r,k,nr,step){
 DATA.boismort={"c":"#b08968","n":{"fr":"Bois mort et abris","en":"Deadwood and cover"},"d":{"fr":"Souches à racines coincées dans les mouilles, arbres tombés, troncs en travers ou en long, amas de branches, et racines des arbres de berge qui plongent dans l'eau. Tailles et positions tirées au hasard.","en":"Root-wad stumps wedged in pools, fallen trees, logs across or along the stream, brush piles, and bankside tree roots dipping into the water. Sizes and positions are random."},"m":{"fr":"Le bois mort tombé d'une ripisylve crée des caches, des zones de courant ralenti et des mouilles ; en retirer fait perdre des mouilles et réduit le nombre et la taille des poissons. Ici, de grosses souches à plaque de racines se coincent dans les mouilles, des arbres tombent avec leur houppier, certains troncs barrent le chenal, d'autres restent dans le sens du courant ou sur la berge, et les racines des arbres de berge plongent dans l'eau. Chaque rivière générée tire de nouvelles positions et tailles ; le modèle en déduit un indice d'abri par tronçon. Les quantités et les tailles sont des choix du modèle, pas un inventaire de terrain.","en":"Dead wood fallen from a riparian forest creates hiding places, slower-current zones and pools; removing it loses pools and reduces fish numbers and size. Here, large root-wad stumps wedge into pools, trees fall with their crowns, some logs span the channel, others lie along the current or on the bank, and bankside tree roots dive into the water. Each generated river draws new positions and sizes; the model derives a cover index per reach. Amounts and sizes are model choices, not a field inventory."},"f":{"fr":["Types : souches à racines, arbres tombés, troncs en travers / en long / sur la berge, amas de branches, racines de berge","Tailles : de brindilles à des troncs de plus de 9 m (tirage au hasard)","Rôle : abri, ralentissement du courant, formation de mouilles","Modèle : quantités et tailles choisies par le modèle"],"en":["Types: root-wad stumps, fallen trees, logs across / along / on the bank, brush piles, bank roots","Sizes: from twigs to trunks over 9 m (random draw)","Role: shelter, slower current, pool formation","Model: amounts and sizes chosen by the model"]},"s":["DW03","GU02","M95"],"mod":true};
 defModule({id:"boismort",nom:{fr:"Bois mort et abris (troncs, souches, racines)",en:"Deadwood and cover (logs, stumps, roots)"},
   build(c){
-    const H=c.HY,q=c.Q,hi=q.key==="high",md=q.key==="medium",R=rvBois(H,VEG.rng(H.seed*23+17),hi?1:md?0.7:0.45,hi?14:md?10:8,hi?0.3:md?0.45:0.7),tx=rvBarkTex(c);
+    const H=c.HY,q=c.Q,hi=q.key==="high",md=q.key==="medium",R=rvBois(H,VEG.rng(H.seed*23+17),1,hi?14:md?10:8,hi?0.3:md?0.45:0.7),tx=rvBarkTex(c);   /* ABRI4 : quantite de bois toujours 1 (l'abri H.BM nourrit la survie) ; la qualite ne change plus que la finesse des tubes (nr) et le pas (step) */
     H.BM=R.BM;H.BMBEST=R.best;H.BMST=R.st;                                       // indice d'abri par indice (0..1), pour la phase C
     const g=new THREE.BufferGeometry();
     g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(R.B.p),3));rvColCaps(H,R.B.cap);
@@ -2911,7 +2940,7 @@ VEG.leafTex=function(kind){
    (3) Halos sombres : les pixels transparents prennent la couleur moyenne (sinon le mipmap noircit les bords au loin).
    (4) Prairie : plus de touffes, plaques d'herbe seche et variations de vert, fleurs en taches. Couleurs = choix esthetique, non verifie. */
 VEG.upN=function(mat){const f=mat.onBeforeCompile;mat.onBeforeCompile=function(sh,rd){if(f)f.call(this,sh,rd);
-  sh.fragmentShader=sh.fragmentShader.replace("#include <normal_fragment_begin>","#include <normal_fragment_begin>\nnormal=normalize(vNormal);");};};
+  sh.fragmentShader=sh.fragmentShader.replace("#include <normal_fragment_begin>","#include <normal_fragment_begin>\nnormal=normalize(vNormal);");};rvProgKey(mat,"upN");};
 VEG.canvasTex=cv=>{
   const W=cv.width,Hh=cv.height,d=cv.getContext("2d").getImageData(0,0,W,Hh).data;let sr=0,sg=0,sb=0,n=0;
   for(let i=0;i<d.length;i+=4)if(d[i+3]>128){sr+=d[i];sg+=d[i+1];sb+=d[i+2];n++;}
@@ -2986,7 +3015,7 @@ function viewUnder(){
 const rvUWV={k:30,b:0.6,m:0.9,min:3.2,near:0.6,part:900,n0:380,n1:120,half:[6,3,6],size:0.022};   /* PARTICULES2 : plus grosses, plus nombreuses, plus opaques (reglage : size, n0, n1) */
 const rvUWF={last:0,T:0,pts:null,init:false,clip:""},rvUWC={a:new THREE.Color(),b:new THREE.Color()},rvUWP3=new THREE.Vector3();
 function rvUWPart(dt,dep){
-  const on=dep>=0&&RVUWC.part,V=rvUWV;
+  const on=dep>=0&&RVUWSET.part,V=rvUWV;
   if(!rvUWF.pts){
     if(!on)return;
     const cv=document.createElement("canvas");cv.width=cv.height=32;const cx=cv.getContext("2d"),gr=cx.createRadialGradient(16,16,0,16,16,16);
@@ -3057,10 +3086,11 @@ function rvCanMaskBuild(H){                                      // carte de pro
     const m=Math.round(255*(1-H.ss(5,30,dist))),o=(j*NX+i)*4;d[o]=m;d[o+1]=m;d[o+2]=m;d[o+3]=255;}
   const tx=new THREE.DataTexture(d,NX,NZ,THREE.RGBAFormat);tx.minFilter=THREE.LinearFilter;tx.magFilter=THREE.LinearFilter;tx.generateMipmaps=false;
   tx.wrapS=tx.wrapT=THREE.ClampToEdgeWrapping;tx.needsUpdate=true;
+  const anc=VEG.fd.mask.value;if(anc&&anc.dispose)anc.dispose();   /* une carte par riviere : l'ancienne est liberee */
   VEG.fd.mask.value=tx;VEG.fd.maskO.value.set(x0,z0);VEG.fd.maskS.value.set(x1-x0,z1-z0);
 }
 // br = true pour le bois : la transparence de la canopee ne touche que les BRANCHES (attribut aBr = 1), pas le tronc ; le halo de camera touche tout
-VEG.fade=function(mat,useCan,k,br){const f=mat.onBeforeCompile,kk={value:k||1};mat.onBeforeCompile=function(sh,rd){if(f)f.call(this,sh,rd);
+VEG.fade=function(mat,useCan,k,br){const f=mat.onBeforeCompile,kk={value:k||1};rvProgKey(mat,"fade "+(useCan?1:0)+(br?"b":""));mat.onBeforeCompile=function(sh,rd){if(f)f.call(this,sh,rd);
   sh.uniforms.uRvCan=useCan?VEG.fd.can:VEG.fd.zero;sh.uniforms.uRvNear=VEG.fd.nearE;sh.uniforms.uRvK=kk;
   let dec="uniform float uRvCan;\nuniform float uRvNear;\nuniform float uRvK;\n",can="";
   if(useCan){sh.uniforms.uRvMask=VEG.fd.mask;sh.uniforms.uRvO=VEG.fd.maskO;sh.uniforms.uRvS=VEG.fd.maskS;
@@ -3072,7 +3102,8 @@ VEG.fade=function(mat,useCan,k,br){const f=mat.onBeforeCompile,kk={value:k||1};m
 function rvFadeUpdate(){VEG.fd.nearE.value=UW.wet?0:VEG.fd.near.value;if(VEG.fd.maskFor!==HY){VEG.fd.maskFor=HY;rvCanMaskBuild(HY);}}      // sous l'eau : pas de halo ; carte refaite pour chaque nouvelle riviere
 const RVJ={f:0,sd:0,u:0};   // NAVTACTILE1 : joystick et boutons tactiles (valeurs progressives, comme des touches analogiques)
 const RVK={};
-window.addEventListener("keydown",e=>{if(/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||"")||e.metaKey||e.ctrlKey||e.altKey)return;
+window.addEventListener("keydown",e=>{const tg=(e.target&&e.target.tagName)||"",mont=/^[wWsS]$/.test(e.key);
+  if((/INPUT|TEXTAREA|SELECT/.test(tg)&&!mont)||e.metaKey||e.ctrlKey||e.altKey)return;   /* apres avoir touche un curseur, W et S montaient / descendaient plus : seules les fleches restent au curseur */
   RVK[e.code]=true;if(/^Arrow/.test(e.code))e.preventDefault();});
 window.addEventListener("keyup",e=>{RVK[e.code]=false;});
 window.addEventListener("blur",()=>{for(const k in RVK)RVK[k]=false;});
@@ -3129,8 +3160,8 @@ renderer.domElement.addEventListener("dblclick",e=>{
 /* ##### GROUPE : Affluents et pressions anthropiques (decor 3D) ##### */
 /* ===== BLOC AFFLUENTS (rendu) ===== */
 /* A5b : rendu des affluents (ruban d'eau, memes materiaux que la riviere), fiche et texte. La zone de connexion (AFFC.mouth, derniers
-   metres avant la riviere) disparait quand la case "Affluents connectes a la riviere" (Effets) est decochee : lit a sec, plus de lien. */
-DATA.affluent={"c":"#6ec6b8","n":{"fr":"Affluent (ruisseau)","en":"Tributary (small stream)"},"d":{"fr":"Petit ruisseau qui se jette dans la rivière. Deux ou trois affluents sont tirés au hasard : ils suivent les mêmes règles que la rivière (méandres, radiers, mouilles), en plus petit.","en":"Small stream that flows into the river. Two or three tributaries are drawn at random: they follow the same rules as the river (meanders, riffles, pools), only smaller."},"m":{"fr":"Un affluent apporte de l'eau, des sédiments et tout ce qu'il charrie. Une pollution qui l'atteint (village, rejet d'usine, déjections animales) n'affecte la rivière qu'en AVAL de la confluence : l'amont reste intact et sert de point de comparaison. La case « Affluents (ruisseaux) » (Couches) les affiche ou les retire, eau et reflets au sol compris.","en":"A tributary brings water, sediment and whatever it carries. Pollution reaching it (village, factory discharge, animal droppings) affects the river only DOWNSTREAM of the confluence: the upstream reach stays intact and serves as a comparison. The 'Tributaries (streams)' box (Layers) shows or hides them, water and ground reflections included."},"f":{"fr":["Largeur : environ 2,4 m (modèle)","Profondeurs et galets : ×0,6 par rapport à la rivière","Pression anthropique : effet en aval de la confluence seulement","Affichage : case « Affluents » dans Couches"],"en":["Width: about 2.4 m (model)","Depths and cobbles: ×0.6 relative to the river","Human pressure: effect downstream of the confluence only","Display: 'Tributaries' checkbox in Layers"]},"mod":true};
+   metres avant la riviere) disparait quand la case "Affluents (ruisseaux)" (Couches) est decochee : lit a sec, plus de lien. */
+DATA.affluent={"c":"#6ec6b8","n":{"fr":"Affluent (ruisseau)","en":"Tributary (small stream)"},"d":{"fr":"Petit ruisseau qui se jette dans la rivière. Deux ou trois affluents sont tirés au hasard : ils suivent les mêmes règles que la rivière (méandres, radiers, mouilles), en plus petit.","en":"Small stream that flows into the river. Two or three tributaries are drawn at random: they follow the same rules as the river (meanders, riffles, pools), only smaller."},"m":{"fr":"Un affluent apporte de l'eau, des sédiments et tout ce qu'il charrie. Une pollution qui l'atteint (village, rejet d'usine, déjections animales) n'affecte la rivière qu'en AVAL de la confluence : l'amont sert de point de comparaison, mais il baisse un peu lui aussi, car une partie des œufs est pondue par des géniteurs venus de tout le tronçon. La case « Affluents (ruisseaux) » (Couches) les affiche ou les retire, eau et reflets au sol compris.","en":"A tributary brings water, sediment and whatever it carries. Pollution reaching it (village, factory discharge, animal droppings) affects the river only DOWNSTREAM of the confluence: the upstream reach stays intact and serves as a comparison. The 'Tributaries (streams)' box (Layers) shows or hides them, water and ground reflections included."},"f":{"fr":["Largeur : environ 2,4 m (modèle)","Profondeurs et galets : ×0,6 par rapport à la rivière","Pression anthropique : effet en aval de la confluence seulement","Affichage : case « Affluents » dans Couches"],"en":["Width: about 2.4 m (model)","Depths and cobbles: ×0.6 relative to the river","Human pressure: effect downstream of the confluence only","Display: 'Tributaries' checkbox in Layers"]},"mod":true};
 defModule({id:"affluents",nom:{fr:"Affluents (ruisseaux)",en:"Tributaries (streams)"},
   build(c){
     const H=c.HY,grp=new THREE.Group(),M=c.Q.waterAcross>=18?10:6,step=Math.max(2,c.Q.waterStep*2);
@@ -3168,7 +3199,7 @@ defModule({id:"affluents",nom:{fr:"Affluents (ruisseaux)",en:"Tributaries (strea
 /* ===== FIN BLOC AFFLUENTS (rendu) ===== */
 /* ===== BLOC PRESSION ===== */
 /* A6 : (1) pression anthropique sur un affluent, au choix (Reglages) : petit hameau, prairie paturee, petite usine. Volumes SIMPLES et
-   PROVISOIRES, poses a l'emplacement H.PRESS (voir rvAffPress). Defaut : aucune. Aucun impact calcule. (2) case "Afficher les lieux" ;
+   PROVISOIRES, poses a l'emplacement H.PRESS (voir rvAffPress). Defaut : aucune. Objets 3D seulement : l'effet sur les populations est calcule par les blocs PRESS1 et COLM1. (2) case "Afficher les lieux" ;
    (3) quand les affluents sont deconnectes, les reflets de lumiere au sol disparaissent aussi dans la zone de connexion a sec. */
 DATA.p_hameau={"c":"#e0a96d","n":{"fr":"Petit hameau","en":"Small hamlet"},"d":{"fr":"Quelques maisons au bord de l'affluent (position et taille choisies par le modèle).","en":"A few houses beside the tributary (position and size chosen by the model)."},"m":{"fr":"Les eaux usées domestiques mal traitées apportent matière organique et ammoniac. Pour les salmonidés, le critère provisoire est de 0,025 mg/L d'ammoniac non ionisé ; des premiers stades de truite arc-en-ciel mouraient à plus de 70 % dès 0,027 mg/L (eau dure). Dans le modèle (menu Pressions anthropiques), l'ammoniac touche surtout les œufs et les alevins, en aval du rejet seulement ; l'oxygène n'est pas modélisé. L'amont sert de référence.","en":"Poorly treated domestic wastewater brings organic matter and ammonia. For salmonids, the provisional criterion is 0.025 mg/L of un-ionised ammonia; early stages of rainbow trout died at over 70% from 0.027 mg/L (hard water). In the model (Human pressures menu), ammonia mainly affects eggs and fry, downstream of the discharge only; oxygen is not modelled. The upstream reach is the reference."},"f":{"fr":["Pression : rejets domestiques (ammoniac)","Seuil publié : 0,025 mg/L de NH3 (critère provisoire)","Amont du rejet : référence ; aval : ruisseau, puis rivière après la confluence","Effet atténué vers l'aval : portée choisie par le modèle (500 m)"],"en":["Pressure: domestic discharge (ammonia)","Published threshold: 0.025 mg/L NH3 (provisional criterion)","Upstream of discharge: reference; downstream: stream, then river after the confluence","Effect fades downstream: range chosen by the model (500 m)"]},"s":["EIFAC"],"mod":true};
 DATA.p_vaches={"c":"#d9c27a","n":{"fr":"Prairie pâturée","en":"Grazed meadow"},"d":{"fr":"Prairie clôturée où paissent des vaches, avec accès au ruisseau (position et taille choisies par le modèle).","en":"Fenced meadow with grazing cows and access to the stream (position and size chosen by the model)."},"m":{"fr":"Le bétail piétine les berges, apporte déjections, nutriments et particules fines qui colmatent les graviers en aval d'un accès direct au cours d'eau. Dans les frayères, chaque point de fines en plus fait perdre 4 à 18 % de survie des œufs aux alevins (méta-analyse sur saumons du Pacifique et truite arc-en-ciel) ; chez la truite fario, le sable fin et la matière organique altèrent la survie des premiers stades. Dans le modèle, le colmatage réduit la survie des œufs de truite fario et de chabot, en aval seulement ; le piétinement n'est pas modélisé.","en":"Cattle trample banks and add droppings, nutrients and fine particles that clog gravels downstream of direct stream access. In spawning gravels, each extra percentage point of fines cuts egg-to-fry survival by 4 to 18% (meta-analysis on Pacific salmon and rainbow trout); in brown trout, fine sand and organic matter impair early-stage survival. In the model, clogging reduces survival of brown trout and bullhead eggs, downstream only; trampling is not modelled."},"f":{"fr":["Pression : bétail dans le ruisseau (fines, colmatage)","Publié : +1 point de fines = -4 à -18 % de survie œuf-alevin","Amont de la prairie : référence ; aval : ruisseau, puis rivière","Effet atténué vers l'aval : portée choisie par le modèle (300 m)"],"en":["Pressure: cattle in the stream (fines, clogging)","Published: +1 point of fines = -4 to -18% egg-to-fry survival","Upstream of the meadow: reference; downstream: stream, then river","Effect fades downstream: range chosen by the model (300 m)"]},"s":["JE09","LO23"],"mod":true};
@@ -3218,7 +3249,7 @@ function rvSmokeTex(){
   const gr=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(0.5,"rgba(255,255,255,0.5)");gr.addColorStop(1,"rgba(255,255,255,0)");
   g.fillStyle=gr;g.fillRect(0,0,n,n);return TEX.smoke=new THREE.CanvasTexture(cv);
 }
-defModule({id:"pression",nom:{fr:"Pression sur un affluent (provisoire)",en:"Tributary pressure (provisional)"},
+defModule({id:"pression",nom:{fr:"Pression anthropique sur l'affluent",en:"Human pressure on the tributary"},
   build(c){
     const H=c.HY,P=H.PRESS,kind=AFFS.press;if(!P||kind==="none")return null;
     const a=H.AFF[P.k],sm=a.sm,rng=VEG.rng(H.seed+11),root=new THREE.Group(),yaw=-Math.atan2(P.tz,P.tx)+(P.side<0?Math.PI:0);
@@ -3336,7 +3367,9 @@ const RVSP={
       temp:{stress:rvP(20,"O","P4"),letal7j:rvP(24.3,"V","P4")},
       repro:{mois:rvP([2,3,4,5],"V","L6")}},
     chabot:{id:"chabot",sci:"Cottus gobio",nat:true,nom:{fr:"Chabot",en:"Bullhead"},stades:["oeuf","j0","ad"],
-      temp:{stress:rvP(17,"M","L4",[16,20]),letal7j:rvP(25,"M","L4",[22,28])},
+      /* CHAB-T : Elliott et Elliott 1995 (3 populations du nord-ouest de l'Angleterre, acclimatation puis rampe) : letale 7 j = 27,6 degC chez l'adulte (27,5 chez le juvenile), alimentation stoppee vers 26,5 degC, letale a court terme 32,5 degC.
+         Le chabot est donc PLUS tolerant a la chaleur que la truite fario (25 degC), contrairement aux 17 / 25 degC d'avant. Seuil de stress 22 degC [M] : meme ecart a la letale que chez la fario (environ 5,5 degC), et bien en dessous de l'arret de l'alimentation. */
+      temp:{stress:rvP(22,"M","EE95",[20,25]),letal7j:rvP(27.6,"V","EE95")},
       repro:{mois:rvP([2,3,4,5,6],"V","L4"),pontesParAn:rvP(1,"V","L4"),gardeSemaines:rvP(3,"V","L4"),maturiteAns:rvP([1,3],"V","L4"),longeviteAns:rvP([4,7],"V","L4"),tailleMaxCm:rvP(15,"V","L4"),oeufsParFemelle:rvP(250,"O","P2",[69,896])},
       survie:{oeufEclosion:rvP(0.4,"M","L4",[0.2,0.7]),j0An:rvP(0.3,"M","L4",[0.1,0.5]),adAn:rvP(0.5,"M","L4",[0.3,0.65])},
       capacite:{j0:rvP(1.0,"M","F",[0.2,3]),ad:rvP(0.5,"M","F",[0.1,1.5])},
@@ -3393,7 +3426,7 @@ function rvSpStats(){                            // compte les parametres par st
 (function(){const c=rvSpStats();console.info("[especes] "+Object.keys(RVSP.sp).length+" especes, parametres : V="+c.V+" O="+c.O+" M="+c.M+" (a verifier si M)");})();
 DATA.sp_fario={"c":"#e0a96d","n":{"fr":"Truite fario","en":"Brown trout"},"d":{"fr":"Salmonidé de rivière fraîche, espèce centrale du modèle. Elle pond en hiver dans des graviers propres, au courant vif et peu profond ; juvéniles et adultes n'ont pas les mêmes besoins d'habitat.","en":"Salmonid of cool streams, the central species of the model. It spawns in winter on clean gravel in shallow, fast water; juveniles and adults have different habitat needs."},"m":{"fr":"Le modèle suit quatre stades : œufs et alevins, juvéniles de l'année (0+), juvéniles de 1 an (1+) et adultes. La croissance s'arrête vers 19,5 °C et la limite létale à 7 jours est d'environ 25 °C. Sur le Scorff (Bretagne), la survie était de 5 % la première année et d'environ 40 % les deuxième et troisième années. La régulation des juvéniles par la densité est débattue : le modèle la module par le débit d'étiage. Les capacités d'accueil sont des choix du modèle.","en":"The model follows four stages: eggs and fry, young of the year (0+), 1-year juveniles (1+) and adults. Growth stops around 19.5 °C and the 7-day lethal limit is about 25 °C. In the Scorff (Brittany), survival was 5% in the first year and about 40% in the second and third years. Density regulation of juveniles is debated: the model modulates it by low-flow discharge. Carrying capacities are model choices."},"f":{"fr":["Croissance : 3,5 à 19,5 °C, maximum vers 13 °C","Létal à 7 jours : environ 25 °C","Fécondité : environ 2 000 œufs/kg (1 000 à 4 000 selon les fiches des fédérations)","Ponte : novembre à janvier ; incubation : environ 400 degrés-jours (40 jours à 10 °C)","Survie (Scorff) : 5 % la 1re année, environ 40 % ensuite","Capacités et survies utilisées par le modèle : choix du modèle"],"en":["Growth: 3.5 to 19.5 °C, maximum around 13 °C","Lethal at 7 days: about 25 °C","Fecundity: about 2,000 eggs/kg (1,000 to 4,000 depending on federation sheets)","Spawning: November to January; incubation: about 400 degree-days (40 days at 10 °C)","Survival (Scorff): 5% in year 1, about 40% afterwards","Capacities and survivals used by the model: model choices"]},"s":["EA","EH98","BM02","GARD","ALLIER"],"mod":true};
 DATA.sp_arc={"c":"#d46a8a","n":{"fr":"Truite arc-en-ciel","en":"Rainbow trout"},"d":{"fr":"Salmonidé d'Amérique du Nord, introduit en France à partir de 1879. Dans nos rivières, il est surtout présent parce qu'on le déverse pour la pêche, en taille portion, juste avant l'ouverture. Les poissons déversés sont en général stériles (triploïdes) d'après plusieurs fédérations ; la reproduction naturelle est très rare en France.","en":"North American salmonid, introduced in France from 1879. In our rivers it is mostly present because it is stocked for angling, at portion size, just before the season opens. Stocked fish are generally sterile (triploid) according to several federations; natural reproduction is very rare in France."},"m":{"fr":"Le modèle suit les portions déversées à part des poissons sauvages. Elles agissent sur la truite fario de deux façons, toutes deux des hypothèses du modèle : elles détournent une partie de la pêche (avec un nombre de pêcheurs inchangé, choix de l'auteur) et elles concurrencent faiblement les juvéniles. Dans le modèle, l'effet est positif sous forte pression de pêche et quasi nul sans pêche, car les portions disparaissent en quelques semaines (90 % en moins de 15 jours dans le Rhône). Ce résultat n'est pas démontré : les études disponibles sont partagées.","en":"The model follows stocked portion-size fish separately from wild fish. They act on brown trout in two ways, both model hypotheses: they divert part of the angling (with an unchanged number of anglers, author's choice) and they weakly compete with juveniles. In the model, the effect is positive under heavy fishing pressure and almost nil without fishing, because portions vanish within weeks (90% in under 15 days in the Rhône). This result is not demonstrated: available studies are divided."},"f":{"fr":["Présente surtout par déversement (taille portion)","Déversée avant l'ouverture (en général le 2e samedi de mars en 1re catégorie)","Ponte surtout printanière dans l'aire d'origine (souches d'élevage : autres saisons) ; très rare en France","Déversée en général stérile (triploïde) : pas de reproduction ni d'hybridation avec la truite fario (selon des fédérations)","Effet sur la truite fario : détournement de la pêche et concurrence faible (hypothèses du modèle)","Résultat non démontré : études partagées"],"en":["Mostly present through stocking (portion size)","Stocked before opening (generally the 2nd Saturday of March in category 1 waters)","Spawning mostly in spring in the native range (hatchery strains: other seasons); very rare in France","Stocked fish generally sterile (triploid): no reproduction or hybridisation with brown trout (according to federations)","Effect on brown trout: angling diversion and weak competition (model hypotheses)","Result not demonstrated: studies divided"]},"s":["DORISAEC","BO11","FD21","R436","RHONE","PERCHE"],"mod":true};
-DATA.sp_chabot={"c":"#8a6f4d","n":{"fr":"Chabot","en":"Bullhead"},"d":{"fr":"Petit poisson de fond (10 à 15 cm), territorial et sédentaire, qui vit sous les pierres des eaux fraîches. Une seule ponte par an, de février à juin ; le mâle garde les œufs environ trois semaines.","en":"Small bottom-dwelling fish (10 to 15 cm), territorial and sedentary, living under stones in cool water. One spawning a year, February to June; the male guards the eggs for about three weeks."},"m":{"fr":"Très sensible au colmatage : il lui faut un fond grossier et ouvert avec des caches. La chaleur raccourcit sa vie (environ 7 ans en site froid, 4 à 5 ans en site chaud) et réduit sa fécondité. Une femelle pond 69 à 896 œufs selon la taille. Le seuil de stress thermique et les survies ne sont pas publiés : ce sont des choix du modèle.","en":"Very sensitive to clogging: it needs a coarse, open bed with hiding places. Heat shortens its life (about 7 years at cold sites, 4 to 5 at warm sites) and reduces fecundity. A female lays 69 to 896 eggs depending on size. The thermal stress threshold and survivals are not published: they are model choices."},"f":{"fr":["Taille : 10 à 15 cm","Vie : 4 à 7 ans selon la température","Maturité : 1+ à 3+ selon la température","Ponte : février à juin, une par an ; mâle gardien des œufs","Habitat : galets et graviers grossiers, caches","Seuil de stress et survies : choix du modèle"],"en":["Size: 10 to 15 cm","Lifespan: 4 to 7 years depending on temperature","Maturity: 1+ to 3+ depending on temperature","Spawning: February to June, once a year; male guards the eggs","Habitat: cobbles and coarse gravel, hiding places","Stress threshold and survivals: model choices"]},"s":["N2000CHA","AB05","RE09"],"mod":true};
+DATA.sp_chabot={"c":"#8a6f4d","n":{"fr":"Chabot","en":"Bullhead"},"d":{"fr":"Petit poisson de fond (10 à 15 cm), territorial et sédentaire, qui vit sous les pierres des eaux fraîches. Une seule ponte par an, de février à juin ; le mâle garde les œufs environ trois semaines.","en":"Small bottom-dwelling fish (10 to 15 cm), territorial and sedentary, living under stones in cool water. One spawning a year, February to June; the male guards the eggs for about three weeks."},"m":{"fr":"Très sensible au colmatage : il lui faut un fond grossier et ouvert avec des caches. La chaleur raccourcit sa vie (environ 7 ans en site froid, 4 à 5 ans en site chaud) et réduit sa fécondité. Une femelle pond 69 à 896 œufs selon la taille. Il supporte mieux la chaleur que la truite fario : il survit 7 jours jusqu'à 27,6 °C et cesse de s'alimenter vers 26,5 °C. Le seuil de stress thermique (22 °C) et les survies ne sont pas publiés : ce sont des choix du modèle.","en":"Very sensitive to clogging: it needs a coarse, open bed with hiding places. Heat shortens its life (about 7 years at cold sites, 4 to 5 at warm sites) and reduces fecundity. A female lays 69 to 896 eggs depending on size. It tolerates heat better than brown trout: it survives 7 days up to 27.6 °C and stops feeding around 26.5 °C. The thermal stress threshold (22 °C) and survivals are not published: they are model choices."},"f":{"fr":["Taille : 10 à 15 cm","Vie : 4 à 7 ans selon la température","Maturité : 1+ à 3+ selon la température","Ponte : février à juin, une par an ; mâle gardien des œufs","Habitat : galets et graviers grossiers, caches","Chaleur : létale 7 jours à 27,6 °C (plus tolérant que la truite)","Seuil de stress (22 °C) et survies : choix du modèle"],"en":["Size: 10 to 15 cm","Lifespan: 4 to 7 years depending on temperature","Maturity: 1+ to 3+ depending on temperature","Spawning: February to June, once a year; male guards the eggs","Habitat: cobbles and coarse gravel, hiding places","Heat: 7-day lethal at 27.6 °C (more tolerant than trout)","Stress threshold (22 °C) and survivals: model choices"]},"s":["N2000CHA","AB05","RE09","EE95"],"mod":true};
 DATA.sp_vairon={"c":"#7fb3c8","n":{"fr":"Vairon","en":"Minnow"},"d":{"fr":"Petit cyprinidé grégaire de 4 à 10 cm (maximum 14 cm) des eaux claires, fraîches et bien oxygénées de la zone à truite. Il pond en juin-juillet, en plusieurs fois, en eau peu profonde sur des graviers, où les œufs adhèrent. Proie de choix pour la truite.","en":"Small gregarious cyprinid of 4 to 10 cm (maximum 14 cm) living in clear, cool, well-oxygenated waters of the trout zone. It spawns in June-July, in several batches, in shallow water over gravel where the eggs stick. A favourite prey of trout."},"m":{"fr":"Une femelle pond 200 à 1 000 œufs selon sa taille (jusqu'à 3 000 selon d'autres fiches). Les fiches indiquent 3 à 6 ans de vie. Le seuil de température, les survies et la période de ponte précise du modèle sont des choix du modèle. La prédation par la truite fario est désactivée par défaut.","en":"A female lays 200 to 1,000 eggs depending on size (up to 3,000 in other sheets). Sheets give a lifespan of 3 to 6 years. The model's temperature threshold, survivals and precise spawning period are model choices. Predation by brown trout is off by default."},"f":{"fr":["Taille : 4 à 10 cm (maximum 14 cm)","Vie : 3 à 6 ans selon les fiches","Ponte fractionnée en juin-juillet sur graviers peu profonds","Fécondité : 200 à 1 000 œufs par femelle","Température, survies : choix du modèle"],"en":["Size: 4 to 10 cm (maximum 14 cm)","Lifespan: 3 to 6 years depending on sheets","Batch spawning in June-July on shallow gravel","Fecundity: 200 to 1,000 eggs per female","Temperature, survivals: model choices"]},"s":["DORISVAI","OPSVAI"],"mod":true};
 /* ===== BLOC CYP2 : fiche, bouton, ligne du tableau Populations et textes du chevesne (Sources_Riviere AG) ===== */
 DATA.sp_chevesne={"c":"#9aa65a","n":{"fr":"Chevesne","en":"Chub"},"d":{"fr":"Cyprinidé généraliste de 30 à 50 cm, présent de la zone à truite à la zone à brème, avec un préférendum en zone à barbeau. Les modèles de distribution annoncent qu'il gagne des sites en amont quand l'eau se réchauffe.","en":"Generalist cyprinid of 30 to 50 cm, found from the trout zone to the bream zone, with a preference for the barbel zone. Distribution models predict it gains upstream sites as water warms."},"m":{"fr":"Dans le modèle, il ne se reproduit pas tant que l'eau de printemps est trop froide (seuil placé à 12 ± 2 °C : la ponte demande une moyenne mensuelle supérieure à 12 °C). Il arrive de l'aval si la rivière est ouverte et remonte de proche en proche ; en France, les aires de 32 espèces de poissons ont reculé en moyenne de 0,6 km vers l'amont par décennie. Il réduit un peu la survie des jeunes truites (coefficient 0,15, choix du modèle sans source) : c'est surtout un indicateur du glissement de zone, pas un concurrent démontré.","en":"In the model, it does not breed while spring water is too cold (threshold set at 12 ± 2 °C: spawning requires a monthly mean above 12 °C). It arrives from downstream if the river is open and moves up step by step; across France, the ranges of 32 fish species moved on average 0.6 km upstream per decade. It slightly reduces young trout survival (coefficient 0.15, model choice without source): it is mainly an indicator of zone shift, not a demonstrated competitor."},"f":{"fr":["Taille : 30 à 50 cm (jusqu'à 65 cm)","Vie : 9 ans (mâles) à 13 ans et plus (femelles)","Maturité : 2 ans (mâles), 3 ans (femelles)","Ponte : mi-avril à mi-juin, eau au-dessus de 15 °C","Fécondité : environ 57 000 œufs par kg","Tolère plus de 30 °C et moins de 6 mg/L d'oxygène","Survies, capacité et habitat : ordre de grandeur du modèle"],"en":["Size: 30 to 50 cm (up to 65 cm)","Lifespan: 9 years (males) to 13 years or more (females)","Maturity: 2 years (males), 3 years (females)","Spawning: mid-April to mid-June, water above 15 °C","Fecundity: about 57,000 eggs per kg","Tolerates over 30 °C and under 6 mg/L oxygen","Survival, capacity and habitat: model order of magnitude"]},"s":["KE20","CG13"],"mod":true};
@@ -3661,7 +3694,7 @@ const RVPRESS={type:null,int:0.5,start:10,local:false,pondK:5,pondMig:0.44,heat:
   vaches:{Fnat:3,F100:20,F50:13},
   hameau:{c100:0.025,els50:0.02,juv50:0.3,part:0.5},
   heatP:{dT100:6},
-  metaux:{zinc:{c100:620,st:["j0","j1","ad"]},cadmium:{st:["j0"]}}};
+  metaux:{zinc:{c100:620,st:["j0","j1","ad"]},cadmium:{c100:10,st:["j0"]}}};   /* CD1 : c100 = concentration rejetee a la confluence a l'intensite 1 (ug/L). Zinc 620 = sa propre CL50. Cadmium 10 ug/L [M] : haut de la gamme publiee, CL50 de l'eau la plus dure ; la CL50 reelle, elle, suit la durete (rvLcCd), donc la durete change bien la mortalite. */
 let rvPressOn=true,rvSnap=false;   // PRESS3 : rvPressOn = la pression est active cette annee (debut a l'annee RVPRESS.start) ; rvSnap = releves par troncon (rec._r, non enumerable)
 function rvSnapAt(rec,st,k){if(!rec._r)Object.defineProperty(rec,"_r",{value:{},enumerable:false});rec._r[k]=Float64Array.from(st[k]);}
 function rvAvalRun(U){                                  // amont / aval de la confluence, avec et sans pression : individus / 100 m par annee (moyenne des graines), au meme moment de l'annee que les courbes du panneau
@@ -3692,7 +3725,7 @@ function rvPressBuild(env){
     else if(R.type==="hameau"){const A=R.hameau,C=I*A.c100*p(R.L.hameau),S=1/(1+Math.pow(C/A.els50,R.k)),mj=dl(C,A.juv50);X.e[r]=Math.pow(S,A.part);X.j0e[r]=Math.pow(S,1-A.part);X.j1[r]=X.ad[r]=pw(mj,R.an);}
     else if(R.type==="usine"){
       if(R.heat)X.dT[r]=I*R.heatP.dT100*p(R.L.heat);
-      if(R.metal!=="aucun"&&R.metaux[R.metal]){const M=R.metaux[R.metal],c100=R.metal==="zinc"?M.c100:rvLcCd(R.hard),C=I*c100*p(R.L.metal),m=dl(C,c100);
+      if(R.metal!=="aucun"&&R.metaux[R.metal]){const M=R.metaux[R.metal],C=I*M.c100*p(R.L.metal),c50=R.metal==="cadmium"?rvLcCd(R.hard):M.c100,m=dl(C,c50);   /* CD1 : concentration rejetee C, comparee a la CL50 c50 (cadmium : elle depend de la durete) */
         if(M.st.indexOf("j0")>=0){X.j0e[r]=pw(m,R.sai);X.j0h[r]=pw(m,R.sai);}if(M.st.indexOf("j1")>=0)X.j1[r]=pw(m,R.an);if(M.st.indexOf("ad")>=0)X.ad[r]=pw(m,R.an);}}}
   return X;}
 function rvPressApply(env,P,sv){                      // appelee par rvPopAn : multiplie les survies (sv) et pose la hausse de temperature par troncon ; renvoie null si aucune pression
@@ -3721,7 +3754,8 @@ RVPOP.pressInfo=function(){const R=RVPRESS,t=[
   ["hameau","NH3 : CL50 96 h juveniles et adultes",R.hameau.juv50,"mg/L","O (0,2 a 0,5 ; AD4)"],["hameau","part de l'effet sur les oeufs (reste sur les 0+)",R.hameau.part,"-","M"],["hameau","longueur de persistance",R.L.hameau,"m","M"],
   ["usine chaleur","hausse a la confluence, intensite 1",R.heatP.dT100,"degC","derive : letal 7 j 25 [V L1] - pic d'ete sans ombre 18,9 [M AC6]"],["usine chaleur","longueur de persistance",R.L.heat,"m","M"],
   ["usine zinc","CL50 96 h (intensite 1 = cette valeur)",R.metaux.zinc.c100,"ug/L","V (Everall 1987, pH 7) ; stades touches j0, j1, ad : O"],
-  ["usine cadmium","CL50 96 h alevins a la durete courante (intensite 1)",Math.round(rvLcCd(R.hard)*100)/100,"ug/L","V (Brinkman et Hansen, ajustement sur 3 points, 29-151 mg CaCO3/L) ; stade touche j0"],
+  ["usine cadmium","concentration rejetee a la confluence, intensite 1",R.metaux.cadmium.c100,"ug/L","M (haut de la gamme publiee)"],
+  ["usine cadmium","CL50 96 h des alevins a la durete courante",Math.round(rvLcCd(R.hard)*100)/100,"ug/L","V (Brinkman et Hansen 2007, ajustement sur 3 points, 29-151 mg CaCO3/L) ; stade touche j0"],
   ["usine metal","durete de l'eau par defaut",R.hard,"mg CaCO3/L","M"],["usine metal","longueur de persistance",R.L.metal,"m","M"],["tous","pente de la courbe dose-reponse k",R.k,"-","M"],["tous","intensite par defaut",R.int,"0-1","M"],["ponte","rayon de ponte locale (tronçons de 25 m de chaque cote)",R.pondK,"troncons","V : domaine vital adulte < 270 m (Burrell 2000), 60 m (Jackson 1980) => +-125 m"],["ponte","part des geniteurs migrateurs",R.pondMig,"-","O : 8 poissons sur 18 migrent (Burrell 2000, une seule riviere)"]];
   console.table(t.map(x=>({pression:x[0],parametre:x[1],valeur:x[2],unite:x[3],statut:x[4]})));return t;};
 /* ===== FIN BLOC PRESS1 ===== */
@@ -3795,7 +3829,7 @@ RVPOP.colm=function(o){o=Object.assign({n:10,ans:50,int:1},o||{});const R=RVPRES
   console.table(out);return out;};
 /* ===== FIN BLOC COLM1 ===== */
 /* ===== BLOC ABRI2 ===== */
-/* ABRI2 : abris PARTAGES entre le chabot et les juveniles de fario (0+ et 1+). Interrupteur RVSP.on.abri (menu Especes), FAUX par defaut = moteur identique a l'octet.
+/* ABRI2 : abris PARTAGES entre le chabot et les juveniles de fario (0+ et 1+). Interrupteur RVSP.on.abri (case "Abris partages", menu Habitat depuis ABRI3), VRAI par defaut ; decoche = moteur identique a l'octet.
    Source (qualitative) : chevauchement marque du microhabitat de repos truite-chabot, competition plus forte qu'avec le saumon (Roussel 1994, cite ; Sources_Riviere Q8, AF4). AUCUN coefficient lu : tout est [M].
    Modele (forme de Lotka-Volterra a l'echelle du troncon) : un poisson de l'autre espece occupe une part de l'abri de son concurrent, d'autant plus que les abris manquent.
      manque d'abris s = 1 - min(1, H.ABRI moyen du troncon)  (bois, blocs, herbiers, roseaux, sous-berges : poser du bois ou des blocs REDUIT la competition) ;
@@ -4164,7 +4198,8 @@ function rvMapTip(ev){                                   // survol de la bande :
    Profondeurs : depthRiffle 0,38 et depthPool 1,1 [T] (avant 0,28 et 1,0). */
 {const sq=document.getElementById("sBmQ"),sp=document.getElementById("sBmP"),vq=document.getElementById("vBmQ"),vp=document.getElementById("vBmP");let tm=0;
  const txt=()=>{vq.textContent="×"+BMC.mult.toFixed(1);vp.textContent=Math.round(BMC.pool*100)+" %";};
- const rebuild=()=>{txt();clearTimeout(tm);tm=setTimeout(()=>busy(()=>{["boismort","habitat"].forEach(id=>{const m=MODS.find(x=>x.id===id);if(m)buildModule(m);});buildLieux();buildPanel();}),350);};
+ /* passe par rvHabRebuild comme les autres curseurs d'habitat : il refait RVENV (abri H.ABRI) et vide RVUI.key, sinon le moteur et les poissons gardent l'ancien bois mort quand le panneau est ferme */
+ const rebuild=()=>{txt();clearTimeout(tm);tm=setTimeout(()=>rvHabRebuild(["boismort"]),350);};
  if(sq&&sp){sq.value=BMC.mult;sp.value=Math.round(BMC.pool*100);txt();
   sq.oninput=e=>{BMC.mult=+e.target.value;rebuild();};sp.oninput=e=>{BMC.pool=+e.target.value/100;rebuild();};}}
 /* ===== FIN BLOC BOISMORT2 ===== */
@@ -4373,17 +4408,19 @@ function rvPressMenuUI(){                                  // etat du menu (appe
   const pi=Math.round(R.int*100);$("sPrI").value=pi;$("vPrI").textContent=pi+" %";$("sPrI").disabled=!has||k==="none";$("ckPrLoc").checked=!!R.local;$("ckPrLoc").disabled=!has||k==="none";$("ckPrLoc").parentNode.title=t("pressLocTip");
   $("pressUsi").style.display=k==="usine"?"block":"none";$("ckPrHeat").checked=!!R.heat;
   const sel=$("selPrMet");sel.innerHTML="";[["aucun","pressMet0"],["zinc","pressMetZn"],["cadmium","pressMetCd"]].forEach(o=>{const op=document.createElement("option");op.value=o[0];op.textContent=t(o[1]);if(R.metal===o[0])op.selected=true;sel.appendChild(op);});
-  $("pressHardRow").style.display=(k==="usine"&&R.metal==="cadmium")?"block":"none";$("sPrH").value=R.hard;$("vPrH").textContent=R.hard;
+  const cd=k==="usine"&&R.metal==="cadmium";$("pressHardRow").style.display=cd?"block":"none";$("sPrH").value=R.hard;$("vPrH").textContent=R.hard;
+  $("pressCdRow").style.display=cd?"block":"none";if(cd)$("pressCdRow").textContent=rvCdTxt();   /* CD1 : concentration rejetee et CL50 du moment, en ug/L */
   const bu=rvPressBulle();$("pressBulle").textContent=bu;$("pressBulle").style.display=bu?"block":"none";}
 function rvPressChoose(k){                                 // nouveau choix : objets 3D (module pression), lieux, panneau
   AFFS.press=k;RVPRESS.type=k==="none"?null:k;RVPRESS.local=k!=="none";if(k==="usine"&&!RVPRESS.heat&&RVPRESS.metal==="aucun")RVPRESS.heat=true;
   const m=MODS.find(x=>x.id==="pression");if(m)buildModule(m);buildLieux();RVUI.key="";buildPanel();}
+const rvNum=v=>LANG==="fr"?String(v).replace(".",","):String(v),rvCdTxt=()=>t("pressCdC").replace("{c}",rvNum(Math.round(RVPRESS.int*RVPRESS.metaux.cadmium.c100*10)/10)).replace("{l}",rvNum(Math.round(rvLcCd(RVPRESS.hard)*10)/10));   /* CD1 : virgule decimale en francais, point en anglais */
 function rvPressChanged(){RVUI.key="";rvPressMenuUI();rvSideUI();}   // curseur, case ou liste : recalcul du panneau s'il est ouvert
 document.querySelectorAll('input[name="pressK"]').forEach(i=>{i.onchange=()=>{if(i.checked)rvPressChoose(i.value);};});
-$("sPrI").oninput=e=>{$("vPrI").textContent=e.target.value+" %";};$("sPrI").onchange=e=>{RVPRESS.int=+e.target.value/100;rvPressChanged();};
+$("sPrI").oninput=e=>{$("vPrI").textContent=e.target.value+" %";if($("pressCdRow").style.display==="block"){const q=RVPRESS.int;RVPRESS.int=+e.target.value/100;$("pressCdRow").textContent=rvCdTxt();RVPRESS.int=q;}};$("sPrI").onchange=e=>{RVPRESS.int=+e.target.value/100;rvPressChanged();};
 $("ckPrHeat").onchange=e=>{RVPRESS.heat=e.target.checked;rvPressChanged();};
 $("selPrMet").onchange=e=>{RVPRESS.metal=e.target.value;rvPressChanged();};
-$("sPrH").oninput=e=>{$("vPrH").textContent=e.target.value;};$("sPrH").onchange=e=>{RVPRESS.hard=+e.target.value;rvPressChanged();};
+$("sPrH").oninput=e=>{$("vPrH").textContent=e.target.value;const q=RVPRESS.hard;RVPRESS.hard=+e.target.value;$("pressCdRow").textContent=rvCdTxt();RVPRESS.hard=q;};$("sPrH").onchange=e=>{RVPRESS.hard=+e.target.value;rvPressChanged();};
 /* ===== FIN BLOC PRESS2 ===== */
 /* ===== BLOC PRESS3 ===== */
 /* PRESS3 : (1) la pression demarre a l'annee RVPRESS.start (10 par defaut ; les annees precedentes servent de reference), barre verticale sur les courbes ; (2) panneau "Dynamique des populations" : section "Amont / aval de l'affluent" (4 graphiques : oeufs, 0+, 1+, adultes ;
@@ -4453,7 +4490,7 @@ $("ckPrLoc").onchange=e=>{RVPRESS.local=e.target.checked;rvPressChanged();};
 /* ===== FIN BLOC PRESS5 ===== */
 /* ##### GROUPE : Menus : titres et assemblage de la barre de gauche ##### */
 /* ===== BLOC TITRES1 : titres explicites du panneau Populations ===== */
-/* Les 4 courbes (oeufs, 0+, 1+, adultes) comptent TOUTE la riviere etudiee (xMax = 300 m de part et d'autre, soit environ 600 m, tous les troncons ensemble) ; avec une pression, la section Amont / aval vient AU-DESSUS. Le tableau donne la moyenne des 20 dernieres annees sur n simulations. */
+/* Les 4 courbes (oeufs, 0+, 1+, adultes) comptent TOUTE la riviere etudiee (xMax = 300 m de part et d'autre, soit environ 700 m le long du lit, tous les troncons ensemble) ; avec une pression, la section Amont / aval vient AU-DESSUS. Le tableau donne la moyenne des 20 dernieres annees sur n simulations. */
 function rvTronconHead(){const box=$("rvCh"),AB=RVUI.res&&RVUI.res.AB,R=RVPRESS;if(!box)return;
   const press=!!(AB&&R.type&&HY.PRESS&&R.int>0);
   const h=document.createElement("div");h.className="rvH2";h.textContent=t("troncT2");box.appendChild(h);
@@ -5486,7 +5523,7 @@ function rvYrCause(S){
     else e=L({fr:"sans effet direct",en:"no direct effect"});
     return '<span style="color:'+f.c+'">\u25cf</span> '+L(f.n)+" ("+L({fr:"force ",en:"strength "})+num(sv,2)+" : "+e+")";});
   let h=L({fr:"Année ",en:"Year "})+RVYR.year+" \u00b7 "+(fl.length?L({fr:"crue : ",en:"flood: "})+fl.join(" + "):L({fr:"aucune crue forte",en:"no strong flood"}));
-  if(typeof w.T==="number")h+=" \u00b7 "+L({fr:"pic d'été ",en:"summer peak "})+num(w.T,1)+" °C"+(w.T>19.5?L({fr:" (stress > 19,5)",en:" (stress > 19.5)"}):"");
+  if(typeof w.T==="number")h+=" \u00b7 "+L({fr:"pic d'été ",en:"summer peak "})+num(w.T,1)+" °C"+(w.T>RVSP.sp.fario.temp.stress.v?L({fr:" (stress > "+String(RVSP.sp.fario.temp.stress.v).replace(".",",")+")",en:" (stress > "+RVSP.sp.fario.temp.stress.v+")"}):"");
   if(w.q&&typeof w.q.ete==="number")h+=" \u00b7 "+L({fr:"débit d'été ×",en:"summer flow ×"})+num(w.q.ete,1);
   return h;}
 /* ===== FIN BLOC POPFISH3 ===== */
@@ -5544,6 +5581,7 @@ function setQuality(key){
   const ms=Q.shadow||1024;sun.shadow.mapSize.set(ms,ms);
   if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
   buildAll();FX.forEach(f=>f.set(f.on));
+  if(typeof RVENV!=="undefined"&&RVENV.env){RVENV.build();RVUI.key="";}   /* la qualite change le nombre de plantes et de bois : l'abri du moteur doit suivre */
   document.querySelectorAll("#qual button").forEach(b=>b.classList.toggle("on",b.dataset.q===key));
 }
 function busy(fn){$("loading").textContent=t("chargement");$("loading").style.display="flex";
@@ -5743,6 +5781,7 @@ function buildPanel(){
     l.querySelector("input").onchange=e=>{m.on=e.target.checked;if(m.obj)m.obj.visible=m.on;if(m.toggle)m.toggle(m.on);};
     ((m.id==="frayeres"||m.id==="habitat")&&hc?hc:co).appendChild(l);   // HABITAT1 : cartes d'habitat dans le menu Habitat
   });
+  {const f=$("fold"),x=$("rvX");[[f,"uiFold"],[x,"uiClose"]].forEach(([e,k])=>{if(e){e.title=t(k);e.setAttribute("aria-label",t(k));}});}
   rvPressMenuUI();rvLieuxCk();rvEspUI();rvSideUI();
   const ef=$("effets");ef.innerHTML="";
   FX.forEach(f=>{
@@ -5762,7 +5801,7 @@ function buildPanel(){
     const b=document.createElement("button");b.textContent=t(lab);b.classList.toggle("on",NAV.mode===k);
     b.onclick=()=>{NAV.mode=k;buildPanel();};nv.appendChild(b);
   });
-  $("leg").innerHTML=["leg1:#d97757","leg2:#1f4038","leg3:#eef3f3","leg4:#a79a7f","legG0:","legG1:#c9b883","legG2:#b38a4c","legG3:#7d7361","legG4:#4d5052","legG5:#5e5441","legG6:","legF1:#ff7a3d","legG7:","leg5:#8e9a55","leg7:#5f8a8a","leg6:"].map(s=>{
+  $("leg").innerHTML=["leg1:#d97757","leg2:#1f4038","leg3:#eef3f3","leg4:#a79a7f","legBM:#6b4f2a","legG0:","legG1:#c9b883","legG2:#b38a4c","legG3:#7d7361","legG4:#4d5052","legG5:#5e5441","legG6:","legF1:#ff7a3d","legG7:","leg5:#8e9a55","leg7:#5f8a8a","leg6:"].map(s=>{
     const [k,c]=s.split(":");return '<div class="leg">'+(c?'<span style="background:'+c+'"></span>':'')+esc(t(k))+'</div>';}).join("");
   buildLabels();if(SEL)showCard(SEL);updSliderTxt();updHelp();
 }
